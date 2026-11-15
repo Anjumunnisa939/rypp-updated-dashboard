@@ -37,7 +37,13 @@ export function AuthModal() {
     sendOtp,
     verifyOtp,
     forgotPassword,
+    verifyResetOtp,
+    resetPassword,
   } = useAuth();
+
+  const [forgotStep, setForgotStep] = useState<"email" | "otp" | "password">("email");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -92,12 +98,16 @@ export function AuthModal() {
 
   // Auto-focus OTP input when entering verify mode
   useEffect(() => {
-    if ((authModalMode === "verify" || (authModalMode === "otp" && otpSent)) && otpInputRef.current) {
+    const needsOtpFocus =
+      authModalMode === "verify" ||
+      (authModalMode === "otp" && otpSent) ||
+      (authModalMode === "forgot" && forgotStep === "otp");
+    if (needsOtpFocus && otpInputRef.current) {
       setTimeout(() => {
         otpInputRef.current?.focus();
       }, 100);
     }
-  }, [authModalMode, otpSent]);
+  }, [authModalMode, otpSent, forgotStep]);
 
   if (!authModalOpen) return null;
 
@@ -126,6 +136,13 @@ export function AuthModal() {
     setResending(true);
 
     try {
+      if (authModalMode === "forgot") {
+        const res = await forgotPassword(email);
+        setCountdown(30);
+        setSuccessMsg(res.message || `A new OTP was sent to ${email}`);
+        return;
+      }
+
       const target = verifyChannel === "email" ? (email || pendingVerification?.email) : (phone || pendingVerification?.phone);
       if (!target) {
         setErrorMsg("Target identifier missing. Please re-enter your email or phone.");
@@ -212,8 +229,39 @@ export function AuthModal() {
           setLoading(false);
           return;
         }
-        const res = await forgotPassword(email);
-        setSuccessMsg(res.message || "Password recovery instructions sent to your email!");
+        if (forgotStep === "email") {
+          const res = await forgotPassword(email);
+          setForgotStep("otp");
+          setCountdown(30);
+          setSuccessMsg(res.message || `OTP sent to ${email}`);
+        } else if (forgotStep === "otp") {
+          if (otp.trim().length < 4) {
+            setErrorMsg("Please enter the 6-digit OTP sent to your email.");
+            setLoading(false);
+            return;
+          }
+          const res = await verifyResetOtp({ email, otp: otp.trim() });
+          setForgotStep("password");
+          setSuccessMsg(res.message || "OTP verified. Set your new password.");
+        } else {
+          if (newPassword.length < 8) {
+            setErrorMsg("Password must be at least 8 characters long.");
+            setLoading(false);
+            return;
+          }
+          if (newPassword !== confirmPassword) {
+            setErrorMsg("Passwords do not match.");
+            setLoading(false);
+            return;
+          }
+          const res = await resetPassword({ email, new_password: newPassword });
+          setNewPassword("");
+          setConfirmPassword("");
+          setPassword("");
+          setForgotStep("email");
+          setAuthModalMode("login");
+          setSuccessMsg(res.message || "Password reset successfully. Please sign in.");
+        }
       }
     } catch (err: any) {
       console.error("Auth error:", err);
@@ -249,6 +297,9 @@ export function AuthModal() {
     setErrorMsg(null);
     setSuccessMsg(null);
     setOtp("");
+    setForgotStep("email");
+    setNewPassword("");
+    setConfirmPassword("");
     if (mode !== "verify") {
       setOtpSent(false);
     }
@@ -306,7 +357,11 @@ export function AuthModal() {
               ? "Enter the verification OTP sent to your registered Gmail / Phone"
               : authModalMode === "otp"
               ? "Instant login via verification code to your phone"
-              : "We will send recovery instructions to your email"}
+              : forgotStep === "email"
+              ? "We will email you a 6-digit OTP to reset your password"
+              : forgotStep === "otp"
+              ? `Enter the OTP sent to ${email}`
+              : "Choose a new password for your account"}
           </p>
         </div>
 
@@ -702,21 +757,126 @@ export function AuthModal() {
 
           {/* ================= FORGOT PASSWORD VIEW ================= */}
           {authModalMode === "forgot" && (
-            <div>
-              <label className="block text-xs font-semibold text-ink">
-                Account Email Address
-              </label>
-              <div className="relative mt-1">
-                <Mail className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted" />
-                <input
-                  type="email"
-                  required
-                  placeholder="name@example.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full rounded-xl border border-line bg-white py-2.5 pl-10 pr-4 text-xs font-medium text-ink transition focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
-                />
+            <div className="space-y-3.5">
+              <div>
+                <div className="flex items-center justify-between">
+                  <label className="block text-xs font-semibold text-ink">
+                    Account Email Address
+                  </label>
+                  {forgotStep !== "email" && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setForgotStep("email");
+                        setOtp("");
+                        setSuccessMsg(null);
+                        setErrorMsg(null);
+                      }}
+                      className="text-[11px] font-semibold text-brand hover:underline"
+                    >
+                      Change email
+                    </button>
+                  )}
+                </div>
+                <div className="relative mt-1">
+                  <Mail className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted" />
+                  <input
+                    type="email"
+                    required
+                    disabled={forgotStep !== "email"}
+                    placeholder="name@example.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="w-full rounded-xl border border-line bg-white py-2.5 pl-10 pr-4 text-xs font-medium text-ink transition focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand disabled:bg-line/30 disabled:text-muted"
+                  />
+                </div>
               </div>
+
+              {forgotStep === "otp" && (
+                <div>
+                  <div className="flex items-center justify-between">
+                    <label className="block text-xs font-semibold text-ink">
+                      Enter 6-Digit OTP
+                    </label>
+                    <button
+                      type="button"
+                      disabled={countdown > 0 || resending}
+                      onClick={handleResendOtp}
+                      className="text-[11px] font-medium text-brand hover:underline disabled:text-muted disabled:no-underline"
+                    >
+                      {countdown > 0
+                        ? `Resend in ${countdown}s`
+                        : resending
+                        ? "Sending..."
+                        : "Resend OTP"}
+                    </button>
+                  </div>
+                  <div className="relative mt-1.5">
+                    <KeyRound className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted" />
+                    <input
+                      ref={otpInputRef}
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={6}
+                      required
+                      placeholder="• • • • • •"
+                      value={otp}
+                      onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
+                      className="w-full rounded-xl border border-line bg-white py-3 pl-10 pr-4 text-base font-mono font-bold tracking-[0.4em] text-center text-ink transition focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                    />
+                  </div>
+                  <p className="mt-1.5 text-[11px] text-muted">
+                    Check your inbox or spam folder for the code from RYPP.
+                  </p>
+                </div>
+              )}
+
+              {forgotStep === "password" && (
+                <>
+                  <div>
+                    <label className="block text-xs font-semibold text-ink">
+                      New Password
+                    </label>
+                    <div className="relative mt-1">
+                      <Lock className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted" />
+                      <input
+                        type={showPassword ? "text" : "password"}
+                        required
+                        minLength={8}
+                        placeholder="At least 8 characters"
+                        value={newPassword}
+                        onChange={(e) => setNewPassword(e.target.value)}
+                        className="w-full rounded-xl border border-line bg-white py-2.5 pl-10 pr-10 text-xs font-medium text-ink transition focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                        className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted hover:text-ink"
+                        aria-label={showPassword ? "Hide password" : "Show password"}
+                      >
+                        {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                      </button>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-ink">
+                      Confirm New Password
+                    </label>
+                    <div className="relative mt-1">
+                      <Lock className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted" />
+                      <input
+                        type={showPassword ? "text" : "password"}
+                        required
+                        minLength={8}
+                        placeholder="Re-enter new password"
+                        value={confirmPassword}
+                        onChange={(e) => setConfirmPassword(e.target.value)}
+                        className="w-full rounded-xl border border-line bg-white py-2.5 pl-10 pr-4 text-xs font-medium text-ink transition focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+                      />
+                    </div>
+                  </div>
+                </>
+              )}
             </div>
           )}
 
@@ -758,8 +918,12 @@ export function AuthModal() {
                   <ArrowRight className="size-4" />
                 </>
               )
+            ) : forgotStep === "email" ? (
+              "Send OTP"
+            ) : forgotStep === "otp" ? (
+              "Verify OTP"
             ) : (
-              "Send Reset Link"
+              "Reset Password"
             )}
           </button>
         </form>

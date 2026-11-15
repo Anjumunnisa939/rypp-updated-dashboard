@@ -43,6 +43,13 @@ import { useAuth } from "../../../../_context/AuthContext";
 import { useLocation } from "../../../../_context/LocationContext";
 import { vehiclesApi } from "../../../../_lib/api/vehicles";
 import { bookingsApi } from "../../../../_lib/api/bookings";
+import { computeTripPricing } from "../../../../_lib/pricing";
+import {
+  createCashfreeOrder,
+  markBookingPaid,
+  openCashfreeCheckout,
+  verifyCashfreeOrder,
+} from "../../../../_lib/payments";
 
 // ---------------------------------------------------------------------------
 // Types, constants & helpers
@@ -85,17 +92,6 @@ function formatDate(iso: string) {
   return `${d} ${MONTHS[m - 1]} ${y}`;
 }
 
-function toDateTime(iso: string, time: string) {
-  if (!iso || !time || typeof iso !== "string" || typeof time !== "string") return null;
-  const parts = iso.split("-");
-  if (parts.length !== 3) return null;
-  const [y, m, d] = parts.map(Number);
-  const match = /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i.exec(time.trim());
-  if (!y || !m || !d || !match) return null;
-  let h = Number(match[1]) % 12;
-  if (match[3].toUpperCase() === "PM") h += 12;
-  return new Date(y, m - 1, d, h, Number(match[2]));
-}
 
 function formatBytes(bytes: number) {
   return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
@@ -438,6 +434,8 @@ export function BookingPageContent({
   const [bookingRef, setBookingRef] = useState("");
   const [bookingError, setBookingError] = useState<string | null>(null);
   const [isDbConfirmed, setIsDbConfirmed] = useState(false);
+  // the booking is created once (unpaid) and reused if the customer retries a failed/cancelled payment
+  const [createdBookingId, setCreatedBookingId] = useState<string | null>(null);
 
   const [showErrors, setShowErrors] = useState(false);
 
@@ -471,16 +469,11 @@ export function BookingPageContent({
   }
 
   // --- derived trip + pricing ---
-  const start = toDateTime(trip.pickupDate, trip.pickupTime);
-  const end = toDateTime(trip.dropDate, trip.dropTime);
-  const hours = start && end ? Math.round((end.getTime() - start.getTime()) / 3_600_000) : 0;
-  const days = Math.max(1, Math.ceil(hours / 24));
-  const durationText = `${days} Day${days > 1 ? "s" : ""} (${Math.max(hours, 0)} Hours)`;
   const pricePerDay = typeof vehicle?.pricePerDay === "number" && !isNaN(vehicle.pricePerDay)
     ? vehicle.pricePerDay
     : Number(vehicle?.pricePerDay) || 799;
-  const subtotal = pricePerDay * days;
-  const total = subtotal + SERVICE_FEE;
+  const { start, end, hours, days, subtotal, total } = computeTripPricing(pricePerDay, trip);
+  const durationText = `${days} Day${days > 1 ? "s" : ""} (${Math.max(hours, 0)} Hours)`;
   const isTwoWheeler = vehicle.category !== "car";
   const paymentLabel = PAYMENT_METHODS.find((m) => m.id === payment)?.label ?? "";
 
@@ -533,68 +526,86 @@ function formatTimeTo24H(timeStr: string): string {
     setBookingError(null);
     setPaying(true);
 
-    // Resolve an integer vehicle ID that matches backend DB schema
-    const parsedId = parseInt(String(vehicle.id), 10);
-    const numericVehicleId = !isNaN(parsedId) && parsedId > 0 ? parsedId : 1;
-
-    const pickupTime24 = formatTimeTo24H(trip.pickupTime);
-    const dropTime24 = formatTimeTo24H(trip.dropTime);
-
-    // Schema compliant with FastAPI BookingCreate
-    const payload: any = {
-      vehicle_id: numericVehicleId,
-      start_date: trip.pickupDate,
-      end_date: trip.dropDate,
-      pickup_location: city.trim() || "Bengaluru",
-      drop_location: city.trim() || "Bengaluru",
-      pickup_time: pickupTime24,
-      drop_time: dropTime24,
-      total_amount: total,
-      payable_price: total,
-      discount_amount: 0,
-      // Compatibility fields for schemas with extra properties
-      total_price: total,
-      start_time: trip.pickupTime,
-      end_time: trip.dropTime,
-      customer_name: name.trim(),
-      customer_email: email.trim(),
-      customer_phone: mobile.trim(),
-      payment_method: paymentLabel || payment,
-      payment_status: "paid",
-      status: "confirmed",
-      delivery_requested: delivery,
-    };
-
-    if (user?.id) {
-      payload.user_id = user.id;
-    }
-
     try {
-      console.log("%c[Booking Flow] Submitting booking to /api/v1/bookings/:", "color: #3b82f6; font-weight: bold;", payload);
-      const res = await bookingsApi.createBooking(payload);
-      console.log("%c[Booking Flow] API Booking Created Successfully in DB:", "color: #10b981; font-weight: bold;", res);
+      // 1) Create the booking UNPAID (once). Only a payment Cashfree confirms flips it to paid.
+      let bookingId = createdBookingId;
+      if (!bookingId) {
+        // Resolve an integer vehicle ID that matches backend DB schema
+        const parsedId = parseInt(String(vehicle.id), 10);
+        const numericVehicleId = !isNaN(parsedId) && parsedId > 0 ? parsedId : 1;
 
-      const realBookingId = res?.id || res?.booking_id;
-      if (realBookingId) {
-        setIsDbConfirmed(true);
-        setBookingRef(String(realBookingId).startsWith("RYPP-") ? String(realBookingId) : `RYPP-${realBookingId}`);
-      } else {
-        setIsDbConfirmed(true);
-        setBookingRef(`RYPP-${Date.now().toString().slice(-6)}`);
+        // Schema compliant with FastAPI BookingCreate
+        const payload: any = {
+          vehicle_id: numericVehicleId,
+          start_date: trip.pickupDate,
+          end_date: trip.dropDate,
+          pickup_location: city.trim() || "Bengaluru",
+          drop_location: city.trim() || "Bengaluru",
+          pickup_time: formatTimeTo24H(trip.pickupTime),
+          drop_time: formatTimeTo24H(trip.dropTime),
+          total_amount: total,
+          payable_price: total,
+          discount_amount: 0,
+          // Compatibility fields for schemas with extra properties
+          total_price: total,
+          start_time: trip.pickupTime,
+          end_time: trip.dropTime,
+          customer_name: name.trim(),
+          customer_email: email.trim(),
+          customer_phone: mobile.trim(),
+          payment_method: paymentLabel || payment,
+          payment_status: "pending",
+          status: "pending",
+          delivery_requested: delivery,
+        };
+        if (user?.id) payload.user_id = user.id;
+
+        const res = await bookingsApi.createBooking(payload);
+        const id = res?.id ?? res?.booking_id;
+        if (id === undefined || id === null || id === "") {
+          throw new Error("The booking was created but no booking ID came back. Please contact support.");
+        }
+        bookingId = String(id);
+        setCreatedBookingId(bookingId);
       }
+
+      // 2) Ask our server to open a Cashfree order (it prices the trip itself), then show checkout
+      const order = await createCashfreeOrder({
+        bookingId,
+        vehicleId: vehicle.id,
+        trip,
+        customer: { name: name.trim(), email: email.trim(), phone: mobile },
+        method: payment,
+      });
+      await openCashfreeCheckout(order);
+
+      // 3) Never trust the popup closing: ask Cashfree (via our server) whether the order was paid
+      const result = await verifyCashfreeOrder(order.orderId);
+      if (!result.paid) {
+        setBookingError(
+          result.status === "ACTIVE"
+            ? "The payment wasn't completed, so you haven't been charged. Please try again."
+            : `The payment didn't go through (status: ${result.status}). You haven't been charged. Please try again.`
+        );
+        return;
+      }
+
+      // 4) Paid: record it on the booking and show the confirmation
+      const synced = await markBookingPaid(bookingId, result);
+      setIsDbConfirmed(synced);
+      setBookingRef(`RYPP-${bookingId}`);
       goTo("confirmed");
     } catch (err: any) {
-      console.error("[Booking Flow] API Booking Failed:", err);
-      const errorDetail =
+      console.error("[Booking Flow] Payment failed:", err);
+      const detail =
         err?.message ||
         err?.detail ||
         (Array.isArray(err?.data?.detail)
           ? err.data.detail.map((d: any) => `${d.loc?.join(".") || "field"}: ${d.msg}`).join(", ")
           : typeof err?.data?.detail === "string"
           ? err.data.detail
-          : "Backend database rejected booking request.");
-
-      setBookingError(errorDetail);
+          : "Something went wrong while starting your payment.");
+      setBookingError(detail);
     } finally {
       setPaying(false);
     }

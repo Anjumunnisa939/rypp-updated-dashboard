@@ -151,7 +151,7 @@ export default function ApiTesterPage() {
     runTest("auth_forgot", () => authApi.forgotPassword(forgotEmail), "/api/v1/auth/forgot-password", "POST");
 
   const testResetPassword = () =>
-    runTest("auth_reset", () => authApi.resetPassword({ email: forgotEmail, token: resetToken, new_password: resetNewPass }), "/api/v1/auth/reset-password", "POST");
+    runTest("auth_reset", () => authApi.resetPassword({ email: forgotEmail, new_password: resetNewPass }), "/api/v1/auth/reset-password", "POST");
 
   const testUpdateProfile = () =>
     runTest("auth_update_profile", () => authApi.updateProfile({ name: updateName, phone: updatePhone }), "/api/v1/auth/me", "PUT");

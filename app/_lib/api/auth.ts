@@ -29,6 +29,7 @@ import type {
   ResetPasswordRequest,
   UpdateProfileRequest,
   UserProfile,
+  VerifyResetOtpRequest,
 } from "./types";
 
 export const authApi = {
@@ -274,59 +275,32 @@ export const authApi = {
    * Endpoint: POST /api/v1/auth/forgot-password
    */
   async forgotPassword(email: string): Promise<GenericMessageResponse> {
-    const candidatePaths = [
-      "api/v1/auth/forgot-password",
-      "auth/forgot-password",
-      "api/v1/auth/password-recovery",
-      "auth/password-recovery",
-    ];
-
-    let lastError: any = null;
-
-    for (const path of candidatePaths) {
-      try {
-        return await apiClient<GenericMessageResponse>(path, {
-          method: "POST",
-          body: JSON.stringify({ email }),
-        });
-      } catch (err: any) {
-        lastError = err;
-        if (err.status !== 404 && err.status !== 0) {
-          throw err;
-        }
-      }
-    }
-
-    throw lastError || new ApiError("Failed to send forgot password request", 500);
+    return apiClient<GenericMessageResponse>("api/v1/auth/forgot-password", {
+      method: "POST",
+      body: JSON.stringify({ email }),
+    });
   },
 
   /**
-   * API 7: Reset Password with Token / OTP
+   * API 6b: Verify the password reset OTP
+   * Endpoint: POST /api/v1/auth/verify-reset-otp
+   */
+  async verifyResetOtp(data: VerifyResetOtpRequest): Promise<GenericMessageResponse> {
+    return apiClient<GenericMessageResponse>("api/v1/auth/verify-reset-otp", {
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+  },
+
+  /**
+   * API 7: Set a new password (after the reset OTP has been verified)
    * Endpoint: POST /api/v1/auth/reset-password
    */
   async resetPassword(data: ResetPasswordRequest): Promise<GenericMessageResponse> {
-    const candidatePaths = [
-      "api/v1/auth/reset-password",
-      "auth/reset-password",
-    ];
-
-    let lastError: any = null;
-
-    for (const path of candidatePaths) {
-      try {
-        return await apiClient<GenericMessageResponse>(path, {
-          method: "POST",
-          body: JSON.stringify(data),
-        });
-      } catch (err: any) {
-        lastError = err;
-        if (err.status !== 404 && err.status !== 0) {
-          throw err;
-        }
-      }
-    }
-
-    throw lastError || new ApiError("Failed to reset password", 500);
+    return apiClient<GenericMessageResponse>("api/v1/auth/reset-password", {
+      method: "POST",
+      body: JSON.stringify(data),
+    });
   },
 
   /**
@@ -378,28 +352,13 @@ export const authApi = {
    * Endpoint: POST /api/v1/auth/change-password
    */
   async changePassword(data: ChangePasswordRequest): Promise<GenericMessageResponse> {
-    const candidatePaths = [
-      "api/v1/auth/change-password",
-      "auth/change-password",
-    ];
-
-    let lastError: any = null;
-
-    for (const path of candidatePaths) {
-      try {
-        return await apiClient<GenericMessageResponse>(path, {
-          method: "POST",
-          body: JSON.stringify(data),
-        });
-      } catch (err: any) {
-        lastError = err;
-        if (err.status !== 404 && err.status !== 0) {
-          throw err;
-        }
-      }
-    }
-
-    throw lastError || new ApiError("Failed to change password", 500);
+    return apiClient<GenericMessageResponse>("api/v1/users/change-password", {
+      method: "PUT",
+      body: JSON.stringify({
+        old_password: data.current_password,
+        new_password: data.new_password,
+      }),
+    });
   },
 
   /**

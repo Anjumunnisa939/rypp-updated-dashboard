@@ -44,10 +44,13 @@ export interface ForgotPasswordRequest {
   email: string;
 }
 
+export interface VerifyResetOtpRequest {
+  email: string;
+  otp: string;
+}
+
 export interface ResetPasswordRequest {
-  token?: string;
-  otp?: string;
-  email?: string;
+  email: string;
   new_password: string;
 }
 

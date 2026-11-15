@@ -312,9 +312,10 @@ export const bookingsApi = {
     transactionId?: string
   ): Promise<Booking> {
     console.log(`%c[Bookings API] Updating payment for Booking #${bookingId} to "${paymentStatus}"...`, "color: #3b82f6; font-weight: bold;");
-    const payload: UpdatePaymentStatusInput = {
-      payment_status: paymentStatus,
-      transaction_id: transactionId,
+    // backend enum is Title-case ("Pending" | "Paid" | "Failed" | "Refunded") and the id field is payment_id
+    const payload = {
+      payment_status: paymentStatus.charAt(0).toUpperCase() + paymentStatus.slice(1).toLowerCase(),
+      payment_id: transactionId,
     };
     const res = await apiClient<Booking>(`api/v1/bookings/${bookingId}/payment`, {
       method: "PATCH",

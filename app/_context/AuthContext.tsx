@@ -17,6 +17,7 @@ import type {
   ResetPasswordRequest,
   UpdateProfileRequest,
   UserProfile,
+  VerifyResetOtpRequest,
 } from "../_lib/api/types";
 
 export type AuthModalMode = "login" | "register" | "forgot" | "otp" | "verify";
@@ -41,6 +42,7 @@ interface AuthContextType {
   refreshUser: () => Promise<void>;
   updateProfile: (data: UpdateProfileRequest) => Promise<UserProfile>;
   forgotPassword: (email: string) => Promise<GenericMessageResponse>;
+  verifyResetOtp: (data: VerifyResetOtpRequest) => Promise<GenericMessageResponse>;
   resetPassword: (data: ResetPasswordRequest) => Promise<GenericMessageResponse>;
   changePassword: (data: ChangePasswordRequest) => Promise<GenericMessageResponse>;
   sendOtp: (target: string | { phone?: string; email?: string }, type?: "email" | "phone") => Promise<GenericMessageResponse>;
@@ -245,6 +247,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return authApi.forgotPassword(email);
   };
 
+  const verifyResetOtp = async (data: VerifyResetOtpRequest) => {
+    return authApi.verifyResetOtp(data);
+  };
+
   const resetPassword = async (data: ResetPasswordRequest) => {
     return authApi.resetPassword(data);
   };
@@ -294,6 +300,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         refreshUser,
         updateProfile,
         forgotPassword,
+        verifyResetOtp,
         resetPassword,
         changePassword,
         sendOtp,
