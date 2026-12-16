@@ -25,6 +25,7 @@ import {
   LoaderCircle,
   Lock,
   Mail,
+  MapPin,
   Phone,
   Settings,
   ShieldCheck,
@@ -99,7 +100,7 @@ function formatBytes(bytes: number) {
 
 // shared field styling
 const inputBase =
-  "w-full rounded-lg border bg-white px-3.5 py-2.5 text-[13px] text-ink placeholder:text-muted/70 transition focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15 sm:text-sm";
+  "w-full min-w-0 rounded-lg border bg-white px-3.5 py-3 text-base text-ink placeholder:text-muted/70 transition focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15 sm:py-2.5 sm:text-sm";
 const inputClass = (invalid?: boolean) => `${inputBase} ${invalid ? "border-brand" : "border-line"}`;
 
 // ---------------------------------------------------------------------------
@@ -151,7 +152,7 @@ function Field({
   children: ReactNode;
 }) {
   return (
-    <div id={`field-${id}`}>
+    <div id={`field-${id}`} className="min-w-0">
       <label htmlFor={id} className="mb-1.5 block text-[12px] font-semibold text-ink sm:text-[13px]">
         {label}
         {required && <span className="ml-0.5 text-brand">*</span>}
@@ -364,7 +365,7 @@ export function BookingPageContent({
   const updateTrip = (patch: Partial<Trip>) => setTrip((t) => ({ ...t, ...patch }));
 
   const { user, isAuthenticated, openAuthModal } = useAuth();
-  const { city: userCity } = useLocation();
+  const { city: userCity, availableCities } = useLocation();
 
   // renter
   const [name, setName] = useState("");
@@ -656,18 +657,18 @@ function formatTimeTo24H(timeStr: string): string {
                 {/* --- TRIP DETAILS --- */}
                 <Card>
                   <CardHeader icon={CalendarDays} title="Trip Details" subtitle="Choose your rental period" />
-                  <div id="field-trip" className="mt-5 grid gap-4 md:grid-cols-2">
+                  <div id="field-trip" className="mt-5 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
                     {(
                       [
                         { key: "pickup", label: "Pickup Date & Time", date: "pickupDate", time: "pickupTime", min: today },
                         { key: "drop", label: "Drop Date & Time", date: "dropDate", time: "dropTime", min: trip.pickupDate },
                       ] as const
                     ).map((row) => (
-                      <fieldset key={row.key}>
+                      <fieldset key={row.key} className="min-w-0">
                         <legend className="mb-1.5 text-[12px] font-semibold text-ink sm:text-[13px]">
                           {row.label} <span className="text-brand">*</span>
                         </legend>
-                        <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] gap-2">
+                        <div className="grid grid-cols-1 gap-2 min-[520px]:grid-cols-[minmax(0,1.2fr)_minmax(8.5rem,0.8fr)]">
                           <div className="relative">
                             <CalendarDays className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-brand" aria-hidden />
                             <input
@@ -714,7 +715,7 @@ function formatTimeTo24H(timeStr: string): string {
                 {/* --- YOUR DETAILS --- */}
                 <Card>
                   <CardHeader icon={UserRound} title="Your Details" subtitle="Enter your information to proceed" />
-                  <div className="mt-5 grid gap-4 md:grid-cols-2">
+                  <div className="mt-5 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
                     <Field id="name" label="Full Name" required error={err("name")}>
                       <input
                         id="name"
@@ -739,7 +740,7 @@ function formatTimeTo24H(timeStr: string): string {
                           value={mobile}
                           onChange={(e) => setMobile(e.target.value.replace(/\D/g, "").slice(0, 10))}
                           placeholder="98765 43210"
-                          className="min-w-0 flex-1 px-3.5 py-2.5 text-[13px] text-ink placeholder:text-muted/70 focus:outline-none sm:text-sm"
+                          className="min-w-0 flex-1 px-3.5 py-3 text-base text-ink placeholder:text-muted/70 focus:outline-none sm:py-2.5 sm:text-sm"
                         />
                       </div>
                     </Field>
@@ -754,14 +755,42 @@ function formatTimeTo24H(timeStr: string): string {
                         className={inputClass(!!err("email"))}
                       />
                     </Field>
-                    <Field id="city" label="City" required error={err("city")}>
-                      <input
-                        id="city"
-                        autoComplete="address-level2"
-                        value={city}
-                        onChange={(e) => setCity(e.target.value)}
-                        className={inputClass(!!err("city"))}
-                      />
+                    <Field id="city" label="Pickup city" required error={err("city")}>
+                      <div className="relative">
+                        <MapPin className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-brand" aria-hidden />
+                        <input
+                          id="city"
+                          list="pickup-cities"
+                          autoComplete="address-level2"
+                          value={city}
+                          onChange={(e) => setCity(e.target.value)}
+                          placeholder="Search or type a city"
+                          className={`${inputClass(!!err("city"))} pl-9`}
+                        />
+                      </div>
+                      <datalist id="pickup-cities">
+                        {availableCities.map((c) => (
+                          <option key={c} value={c} />
+                        ))}
+                      </datalist>
+                      <div className="mt-2 flex w-full min-w-0 gap-1.5 overflow-x-auto scrollbar-none pb-0.5">
+                        {availableCities.map((c) => {
+                          const selected = c.toLowerCase() === city.trim().toLowerCase();
+                          return (
+                            <button
+                              key={c}
+                              type="button"
+                              onClick={() => setCity(c)}
+                              className={`shrink-0 rounded-full border px-3 py-1.5 text-[12px] font-semibold transition ${
+                                selected ? "border-ink bg-ink text-white" : "border-line bg-white text-ink hover:border-ink/30"
+                              }`}
+                            >
+                              {c}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <p className="mt-1.5 text-[12px] text-muted">Used for both pickup and drop-off.</p>
                     </Field>
                   </div>
                 </Card>
@@ -777,7 +806,7 @@ function formatTimeTo24H(timeStr: string): string {
                     }
                     subtitle="Both documents are required for booking"
                   />
-                  <div className="mt-5 grid gap-4 md:grid-cols-2">
+                  <div className="mt-5 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
                     <div id="field-idDoc" className="flex">
                       <DocUpload
                         inputId="id-doc"
@@ -1040,8 +1069,9 @@ function formatTimeTo24H(timeStr: string): string {
             )}
 
             {stage === "confirmed" && (
-              <Card className="text-center">
-                <div className="mx-auto grid size-14 place-items-center rounded-full bg-emerald-100 text-emerald-600 sm:size-16">
+              <Card className="overflow-hidden border-emerald-200 bg-gradient-to-b from-white via-white to-emerald-50/70 text-center shadow-[0_24px_60px_-35px_rgba(16,185,129,0.45)]">
+                <div aria-hidden className="-mx-6 -mt-6 mb-6 h-1 bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400 sm:-mx-8 sm:-mt-8" />
+                <div className="mx-auto grid size-16 place-items-center rounded-full bg-gradient-to-br from-emerald-100 to-teal-100 text-emerald-600 ring-8 ring-emerald-50 sm:size-[72px]">
                   <CircleCheck className="size-8 sm:size-10" aria-hidden />
                 </div>
                 <h2 className="mt-4 text-xl font-extrabold text-ink sm:text-2xl">Booking Confirmed!</h2>
@@ -1050,7 +1080,7 @@ function formatTimeTo24H(timeStr: string): string {
                   <span className="font-semibold text-ink">{email.trim()}</span>.
                 </p>
 
-                <div className="mx-auto mt-5 max-w-md space-y-2 rounded-xl border border-line bg-slate-50 p-4 text-left text-[13px]">
+                <div className="mx-auto mt-5 max-w-md space-y-2 rounded-2xl border border-emerald-100 bg-white/90 p-4 text-left text-[13px] shadow-sm">
                   <div className="flex justify-between gap-3 border-b border-line pb-2">
                     <span className="text-muted">Booking Reference</span>
                     <span className="font-mono font-bold text-brand">{bookingRef}</span>

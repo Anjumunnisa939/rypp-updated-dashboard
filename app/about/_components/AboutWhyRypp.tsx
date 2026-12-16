@@ -81,45 +81,31 @@ export function AboutWhyRypp() {
           </div>
         </div>
 
-        {/* 6 Feature Cards Grid */}
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
+        <ul className="mt-12 grid border-t border-line sm:grid-cols-2 sm:gap-x-12">
           {features.map((feat) => {
             const IconComponent = feat.icon;
             return (
-              <div
-                key={feat.title}
-                className="group overflow-hidden rounded-2xl border border-line bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-brand/30 hover:shadow-lg"
-              >
-                {/* Image Thumbnail */}
-                <div className="relative aspect-[16/9] w-full overflow-hidden bg-slate-100">
+              <li key={feat.title} className="grid grid-cols-[72px_minmax(0,1fr)] items-center gap-4 border-b border-line py-5 sm:grid-cols-[88px_minmax(0,1fr)]">
+                <div className="relative aspect-square overflow-hidden rounded-lg bg-[#efece8]">
                   <Image
                     src={feat.image}
-                    alt={feat.title}
+                    alt=""
                     fill
-                    className="object-cover transition-transform duration-500 group-hover:scale-105"
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    className="object-cover"
+                    sizes="88px"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-60" />
                 </div>
-
-                {/* Body Content */}
-                <div className="p-6">
-                  <div className="flex size-10 items-center justify-center rounded-xl bg-brand/10 text-brand transition-colors group-hover:bg-brand group-hover:text-white">
-                    <IconComponent className="size-5" />
-                  </div>
-
-                  <h3 className="mt-4 text-[15px] font-bold text-ink sm:text-base">
+                <div className="min-w-0">
+                  <h3 className="flex items-center gap-2 text-[15px] font-semibold text-ink">
+                    <IconComponent className="size-4 shrink-0 text-brand" aria-hidden />
                     {feat.title}
                   </h3>
-
-                  <p className="mt-2 text-xs leading-relaxed text-muted sm:text-sm">
-                    {feat.desc}
-                  </p>
+                  <p className="mt-1 text-sm leading-relaxed text-muted">{feat.desc}</p>
                 </div>
-              </div>
+              </li>
             );
           })}
-        </div>
+        </ul>
       </Container>
     </section>
   );

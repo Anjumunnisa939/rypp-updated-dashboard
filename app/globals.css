@@ -3,17 +3,37 @@
 :root {
   --background: #ffffff;
   --foreground: #0b1119;
+  --brand: #e4202c;
+  --brand-dark: #bd1722;
+  --brand-soft: #fff0f1;
+  --surface-warm: #fffaf5;
+  --surface-cool: #f2f6ff;
+  --header-h: 72px;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --header-h: 80px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --header-h: 92px;
+  }
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-brand: #e4202c;
-  --color-brand-dark: #c4121d;
+  --color-brand: var(--brand);
+  --color-brand-dark: var(--brand-dark);
   --color-ink: #0b1119;
-  --color-blush: #fdecee;
+  --color-blush: var(--brand-soft);
   --color-muted: #5b6472;
   --color-line: #e8eaee;
+  --color-surface-warm: var(--surface-warm);
+  --color-surface-cool: var(--surface-cool);
   --font-sans: var(--font-poppins);
   --font-script: var(--font-kaushan);
 }
@@ -44,11 +64,228 @@ body {
 
 /* anchors sit below the sticky header */
 [id] {
-  scroll-margin-top: 96px;
+  scroll-margin-top: calc(var(--header-h) + 16px);
+}
+
+/* load-in for the hero; quote swap in the rider stories */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes rypp-rise {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .rise {
+    animation: rypp-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .rise-2 {
+    animation-delay: 90ms;
+  }
+
+  .rise-3 {
+    animation-delay: 170ms;
+  }
+
+  .typewriter-copy {
+    display: inline-block;
+    max-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    animation: typewriter-copy 1.65s steps(21, end) 0.25s forwards;
+  }
+
+  .page-typewriter {
+    clip-path: inset(0 100% 0 0);
+    animation: page-typewriter 1.35s steps(28, end) 0.18s both;
+  }
+
+  @keyframes page-typewriter {
+    to { clip-path: inset(0 0 0 0); }
+  }
+
+  .typewriter-cursor {
+    animation: typewriter-blink 0.8s step-end 0.25s 5, typewriter-cursor-hide 0s 4.4s forwards;
+  }
+
+  @keyframes typewriter-copy {
+    from { max-width: 0; }
+    to { max-width: 24em; }
+  }
+
+  @keyframes typewriter-blink {
+    50% { opacity: 0; }
+  }
+
+  @keyframes typewriter-cursor-hide {
+    to { opacity: 0; }
+  }
+
+  @keyframes quote-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .quote-in {
+    animation: quote-in 0.35s ease both;
+  }
+
+  @keyframes header-drop {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .header-drop {
+    animation: header-drop 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes header-item {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .header-item {
+    animation: header-item 0.28s ease both;
+  }
+
+  .hero-enter {
+    animation: rypp-reveal 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .header-drop {
+    transform-origin: top right;
+    animation: header-drop 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .footer-glow {
+    animation: footer-glow 8s ease-in-out infinite alternate;
+  }
+
+  @keyframes footer-glow {
+    from { opacity: 0.55; transform: scale(0.96); }
+    to { opacity: 1; transform: scale(1.06); }
+  }
+
+  @keyframes rypp-reveal {
+    from { opacity: 0; transform: translate3d(0, 22px, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+  }
+
+  .reveal.is-visible {
+    animation: rypp-reveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms) both;
+  }
+
+  .reveal-stagger > * {
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+  }
+
+  .reveal-stagger.is-visible > *,
+  .reveal.is-visible .reveal-stagger > * {
+    animation: card-arrive 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .reveal-stagger.is-visible > *:nth-child(2),
+  .reveal.is-visible .reveal-stagger > *:nth-child(2) { animation-delay: 70ms; }
+  .reveal-stagger.is-visible > *:nth-child(3),
+  .reveal.is-visible .reveal-stagger > *:nth-child(3) { animation-delay: 140ms; }
+  .reveal-stagger.is-visible > *:nth-child(4),
+  .reveal.is-visible .reveal-stagger > *:nth-child(4) { animation-delay: 210ms; }
+  .reveal-stagger.is-visible > *:nth-child(5),
+  .reveal.is-visible .reveal-stagger > *:nth-child(5) { animation-delay: 280ms; }
+  .reveal-stagger.is-visible > *:nth-child(6),
+  .reveal.is-visible .reveal-stagger > *:nth-child(6) { animation-delay: 350ms; }
+
+  @keyframes card-arrive {
+    from { opacity: 0.35; transform: translateY(16px) scale(0.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .reveal-stagger > *:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 18px 36px -24px rgb(11 17 25 / 40%);
+  }
+
+  .image-drift {
+    animation: image-drift 18s ease-in-out infinite alternate;
+  }
+
+  @keyframes image-drift {
+    from { transform: scale(1.02) translateX(-0.5%); }
+    to { transform: scale(1.07) translateX(0.5%); }
+  }
+
+  .float-gentle {
+    animation: float-gentle 5s ease-in-out infinite;
+  }
+
+  @keyframes float-gentle {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  .icon-bob {
+    animation: icon-bob 3s ease-in-out infinite;
+  }
+
+  @keyframes icon-bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+  }
+}
+
+/* native date/time controls stay light and don't overflow their field */
+input,
+select,
+textarea {
+  color-scheme: light;
+}
+
+input[type="date"],
+input[type="time"],
+select {
+  min-width: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* loading indicators stay readable */
+  .animate-spin {
+    animation-duration: 0.8s !important;
+    animation-iteration-count: infinite !important;
   }
 }

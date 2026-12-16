@@ -19,7 +19,7 @@ export function RentSmart() {
       <Container className="relative">
         <div className="flex flex-col justify-between gap-8 pb-6 pt-8 sm:pb-8 sm:pt-10 md:flex-row md:items-start">
           <div className="max-w-[520px]">
-            <h2 className="text-[22px] font-bold leading-tight tracking-tight sm:text-[28px] lg:text-[34px]">Rent Smart. Ride Happy.</h2>
+            <h2 className="page-typewriter text-[22px] font-bold leading-tight tracking-tight sm:text-[28px] lg:text-[34px]">Rent Smart. Ride Happy.</h2>
             <p className="mt-2.5 text-[13px] leading-relaxed text-white/85 sm:mt-3 sm:text-sm sm:leading-6">
               Whether it&rsquo;s a quick city ride or a long road trip,{" "}
               <br className="hidden sm:block" />
@@ -39,11 +39,11 @@ export function RentSmart() {
           </p>
         </div>
 
-        <ul className="grid grid-cols-2 gap-x-3 gap-y-4 border-t border-white/15 py-5 sm:gap-y-5 sm:py-6 lg:grid-cols-4">
+        <ul className="reveal-stagger grid grid-cols-2 gap-x-3 gap-y-4 border-t border-white/15 py-5 sm:gap-y-5 sm:py-6 lg:grid-cols-4">
           {uses.map(({ icon: Icon, label }) => (
             <li key={label} className="flex min-w-0 items-center gap-2.5 sm:gap-4 lg:justify-start">
               {/* fixed square so the differently-proportioned traced glyphs render at one size */}
-              <span className="grid size-8 shrink-0 place-items-center sm:size-11">
+              <span className="icon-bob grid size-8 shrink-0 place-items-center motion-reduce:animate-none sm:size-11">
                 <Icon className="h-full max-w-full text-white" />
               </span>
               <span className="min-w-0 text-[12px] font-semibold leading-snug sm:text-[13px]">{label}</span>

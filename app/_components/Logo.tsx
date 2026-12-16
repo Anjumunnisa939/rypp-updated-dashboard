@@ -5,16 +5,22 @@ export function LogoMark({ className = "h-5 w-8" }: { className?: string }) {
   return <Image src="/images/logo-mark.png" alt="" width={865} height={512} className={`w-auto object-contain ${className}`} aria-hidden />;
 }
 
-export function Logo({ light = false }: { light?: boolean }) {
+export function Logo({ light = false, compact = false }: { light?: boolean; compact?: boolean }) {
   return (
-    <Link href="/" aria-label="RYPP home" className="inline-flex flex-col leading-none">
-      <LogoMark className="ml-0.5 h-[26px]" />
+    <Link href="/" aria-label="RYPP home" className="inline-flex shrink-0 flex-col leading-none transition-transform duration-300">
+      <LogoMark className={`ml-0.5 transition-[height] duration-300 ${compact ? "h-[20px]" : "h-[26px]"}`} />
       <span
-        className={`-mt-1 text-[26px] font-extrabold italic tracking-tight ${light ? "text-white" : "text-ink"}`}
+        className={`-mt-1 font-extrabold italic tracking-tight transition-[font-size] duration-300 ${
+          compact ? "text-[22px]" : "text-[26px]"
+        } ${light ? "text-white" : "text-ink"}`}
       >
         RYPP
       </span>
-      <span className={`text-[8px] font-medium italic tracking-wide ${light ? "text-white/70" : "text-muted"}`}>
+      <span
+        className={`overflow-hidden text-[8px] font-medium italic tracking-wide transition-[opacity,max-height] duration-300 ${
+          compact ? "max-h-0 opacity-0" : "max-h-4 opacity-100"
+        } ${light ? "text-white/70" : "text-muted"}`}
+      >
         Ride Your Way
       </span>
     </Link>

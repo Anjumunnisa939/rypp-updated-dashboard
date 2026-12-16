@@ -529,7 +529,7 @@ export function VehiclesPageContent() {
           {/* --- FLOATING SEARCH BAR CARD --- */}
           <div className="mt-8 sm:mt-10 max-w-4xl">
             <div className="bg-white rounded-2xl p-2.5 sm:p-3 shadow-2xl border border-line flex flex-col sm:flex-row items-center gap-3">
-              <div className="relative flex-1 w-full flex items-center">
+              <div className="relative flex w-full min-w-0 flex-1 items-center">
                 <Search className="absolute left-4 size-5 text-brand shrink-0" />
                 <input
                   type="text"
@@ -564,7 +564,7 @@ export function VehiclesPageContent() {
       </section>
 
       {/* --- CATEGORY TABS & SORT BAR --- */}
-      <section className="bg-white border-b border-line sticky top-[76px] lg:top-[88px] z-30 shadow-xs">
+      <section className="sticky top-[var(--header-h,72px)] z-30 border-b border-line bg-white shadow-xs transition-[top] duration-300">
         <Container className="py-3 sm:py-4">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 lg:gap-4">
             {/* Category Pills: scroll sideways on narrow screens instead of overflowing the page */}
@@ -684,7 +684,7 @@ export function VehiclesPageContent() {
         <div className="grid lg:grid-cols-[250px_1fr] xl:grid-cols-[270px_1fr] gap-6 xl:gap-8 items-start">
 
           {/* ================= SIDEBAR FILTERS (DESKTOP) ================= */}
-          <aside className="hidden lg:block lg:sticky lg:top-[168px] lg:max-h-[calc(100dvh-184px)] lg:overflow-y-auto scrollbar-thin bg-white rounded-2xl border border-line p-5 shadow-xs space-y-6">
+          <aside className="hidden lg:block lg:sticky lg:top-[calc(var(--header-h,92px)+5.5rem)] lg:max-h-[calc(100dvh-var(--header-h,92px)-6.5rem)] lg:overflow-y-auto scrollbar-thin bg-white rounded-2xl border border-line p-5 shadow-xs space-y-6">
             
             {filterSections}
 
@@ -767,7 +767,7 @@ export function VehiclesPageContent() {
                   return (
                     <div
                       key={vehicle.id}
-                      className="group relative flex flex-col rounded-2xl border border-line bg-white overflow-hidden shadow-xs hover:shadow-xl transition-all duration-300"
+                      className="group relative flex min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-white transition-colors duration-300 hover:border-ink/20"
                     >
                       {/* Image Container with Wishlist Heart */}
                       <div className="relative aspect-[16/10] w-full overflow-hidden bg-gray-100">
@@ -777,7 +777,7 @@ export function VehiclesPageContent() {
                             alt={vehicle.name || "Vehicle"}
                             fill
                             sizes="(min-width: 1280px) 300px, (min-width: 640px) 50vw, 100vw"
-                            className="object-cover group-hover:scale-105 transition-transform duration-500"
+                            className="object-cover transition duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                           />
                         </Link>
                         {/* Wishlist Button */}
@@ -797,7 +797,11 @@ export function VehiclesPageContent() {
                       {/* Card Content */}
                       <div className="p-4 sm:p-5 flex flex-col flex-1 justify-between space-y-4">
                         <div className="space-y-1.5">
-                          <h3 className="font-bold text-ink text-[15px] sm:text-base line-clamp-1 group-hover:text-brand transition-colors">
+                          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
+                            {vehicle.category === "bike" ? "Bike" : vehicle.category === "scooter" ? "Scooter" : "Car"}
+                            {vehicle.brand ? ` · ${vehicle.brand}` : ""}
+                          </p>
+                          <h3 className="font-bold text-ink text-[15px] sm:text-base line-clamp-2 group-hover:text-brand transition-colors">
                             <Link href={`/vehicles/${vehicle.id}`}>{vehicle.name}</Link>
                           </h3>
 
@@ -829,15 +833,21 @@ export function VehiclesPageContent() {
                           </div>
                         </div>
 
-                        {/* Action Button */}
-                        <Link
-                          href={`/vehicles/${vehicle.id}/book`}
-                          // phones: soft tint so the CTA doesn't outweigh the photo/price; solid red from sm up
-                          className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-blush py-2.5 text-xs font-semibold text-brand sm:transition sm:bg-brand sm:py-3 sm:text-white sm:shadow-md sm:hover:bg-brand-dark sm:hover:shadow-lg"
-                        >
-                          Book Now <ArrowRight className="size-3.5" />
-                          <span className="sr-only"> {vehicle.name}</span>
-                        </Link>
+                        <div className="grid grid-cols-2 gap-2">
+                          <Link
+                            href={`/vehicles/${vehicle.id}`}
+                            className="inline-flex items-center justify-center rounded-lg border border-line px-3 py-2.5 text-center text-[13px] font-semibold text-ink transition hover:border-ink"
+                          >
+                            View Details
+                          </Link>
+                          <Link
+                            href={`/vehicles/${vehicle.id}/book`}
+                            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-brand px-3 py-2.5 text-center text-[13px] font-semibold text-white transition hover:bg-brand-dark active:translate-y-px"
+                          >
+                            Book Now <ArrowRight className="size-3.5" aria-hidden />
+                            <span className="sr-only"> {vehicle.name}</span>
+                          </Link>
+                        </div>
                       </div>
                     </div>
                   );

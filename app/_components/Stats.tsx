@@ -8,7 +8,7 @@ export function Stats() {
   return (
     <section className="py-8 sm:py-10 lg:py-12" aria-label="RYPP in numbers">
       <Container>
-        <ul className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3 sm:gap-x-6 sm:gap-y-8 lg:grid-cols-5">
+        <ul className="reveal-stagger grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3 sm:gap-x-6 sm:gap-y-8 lg:grid-cols-5">
           {stats.map((s, idx) => {
             const Icon = icons[idx];
             return (

@@ -28,17 +28,23 @@ export function PopularVehicles() {
   // null = the mixed lineup shown on first load
   const [tab, setTab] = useState<Tab | null>(null);
   const [vehicleList, setVehicleList] = useState<Vehicle[]>([]);
+  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
 
   useEffect(() => {
     let isMounted = true;
-    vehiclesApi.getVehicles().then((res) => {
-      if (isMounted) {
-        console.log("%c[PopularVehicles] Loaded DB Vehicles:", "color: #10b981; font-weight: bold;", res.vehicles);
-        setVehicleList(res.vehicles);
-      }
-    }).catch((err) => {
-      console.error("[PopularVehicles] Failed to fetch vehicles from DB:", err);
-    });
+    vehiclesApi
+      .getVehicles()
+      .then((res) => {
+        if (isMounted) {
+          console.log("%c[PopularVehicles] Loaded DB Vehicles:", "color: #10b981; font-weight: bold;", res.vehicles);
+          setVehicleList(res.vehicles);
+          setStatus("ready");
+        }
+      })
+      .catch((err) => {
+        console.error("[PopularVehicles] Failed to fetch vehicles from DB:", err);
+        if (isMounted) setStatus("error");
+      });
     return () => {
       isMounted = false;
     };
@@ -47,87 +53,126 @@ export function PopularVehicles() {
   const shown = tab
     ? vehicleList.filter((v) => v.category === tab)
     : vehicleList.some((v) => v.featured)
-    ? vehicleList.filter((v) => v.featured)
-    : vehicleList;
-  const activeTab = tab ?? "bike";
+      ? vehicleList.filter((v) => v.featured)
+      : vehicleList;
 
   return (
-    <section id="vehicles" className="pb-14 pt-2 lg:pb-16" aria-labelledby="popular-vehicles">
+    <section id="vehicles" className="bg-white pb-16 pt-4 lg:pb-20" aria-labelledby="popular-vehicles">
       <Container>
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="flex flex-wrap items-end gap-x-7 gap-y-3">
-            <h2 id="popular-vehicles" className="text-[22px] font-bold leading-none tracking-tight text-ink sm:text-[28px] lg:text-[34px]">
+        <div className="flex flex-col gap-5 border-b border-line pb-5 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h2 id="popular-vehicles" className="page-typewriter text-[26px] font-bold leading-none tracking-tight text-ink sm:text-[32px]">
               Popular Vehicles
             </h2>
-            <div role="group" aria-label="Vehicle type" className="flex items-center gap-1 pb-0.5 text-[13px] font-semibold">
-              {tabs.map((t, i) => (
-                <span key={t.id} className="flex items-center gap-1">
-                  {i > 0 && <span className="px-1 text-xs text-muted/60" aria-hidden>+</span>}
-                  <button
-                    type="button"
-                    aria-pressed={activeTab === t.id}
-                    onClick={() => setTab(t.id)}
-                    className={`relative px-1 py-1 transition-colors ${
-                      activeTab === t.id ? "text-brand" : "text-ink/75 hover:text-brand"
-                    }`}
-                  >
-                    {t.label}
-                    {activeTab === t.id && <span className="absolute inset-x-0 -bottom-1 h-0.5 rounded bg-brand" />}
-                  </button>
-                </span>
-              ))}
-            </div>
+            <p className="mt-2 text-sm text-muted">Daily rates from the live fleet. Pick a ride, then book or read the spec sheet.</p>
           </div>
           <ViewAll href="/vehicles" />
         </div>
 
-        <ul className="mt-7 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-6">
-          {shown.map((v) => (
-            <li
-              key={v.id}
-              className="group flex min-w-0 flex-col rounded-2xl border border-line bg-white p-3 sm:p-3.5 shadow-[0_10px_30px_-22px_rgba(11,17,25,0.45)] transition hover:-translate-y-0.5 hover:shadow-[0_16px_34px_-20px_rgba(11,17,25,0.5)]"
+        <div role="group" aria-label="Vehicle type" className="mt-4 flex gap-2 overflow-x-auto scrollbar-none">
+          {tabs.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              aria-pressed={tab === t.id}
+              onClick={() => setTab(t.id)}
+              className={`shrink-0 rounded-full border px-4 py-2 text-[13px] font-semibold transition ${
+                tab === t.id
+                  ? "border-ink bg-ink text-white"
+                  : "border-line bg-white text-ink/75 hover:border-ink/30"
+              }`}
             >
-              <Link href={`/vehicles/${v.id}`} className="relative aspect-[4/3] overflow-hidden rounded-lg bg-line/40 block">
-                <span className="absolute left-2 top-2 z-10 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-semibold text-ink shadow-sm backdrop-blur">
-                  {categoryBadge[v.category]}
-                </span>
-                <Image
-                  src={v.image && v.image.trim() ? v.image.trim() : "/images/photos/v-himalayan.jpg"}
-                  alt={v.name || "Vehicle"}
-                  fill
-                  sizes="(min-width: 1280px) 200px, (min-width: 768px) 33vw, 50vw"
-                  className="object-cover transition duration-300 group-hover:scale-110"
-                />
-              </Link>
-              <h3 className="mt-3 line-clamp-2 min-h-[2.5rem] text-[13px] font-bold leading-tight text-ink hover:text-brand transition">
-                <Link href={`/vehicles/${v.id}`}>{v.name}</Link>
-              </h3>
-              {/* single line at every width so neighbouring cards stay aligned; "reviews" drops on phones */}
-              <p className="mt-1.5 flex max-w-full items-center gap-1 self-start whitespace-nowrap rounded-full bg-line/50 px-2 py-0.5 text-[11px] text-muted">
-                <Star className="size-3 shrink-0 fill-amber-400 text-amber-400" aria-hidden />
-                <span className="font-semibold text-ink/80">{v.rating.toFixed(1)}</span>
-                <span className="truncate">
-                  ({v.reviews}
-                  <span className="sr-only sm:not-sr-only"> reviews</span>)
-                </span>
-              </p>
-              {/* mt-auto pins price + button to the card bottom so rows line up */}
-              <p className="mt-auto pt-2 text-[16px] font-bold text-ink sm:text-[17px]">
-                ₹ {inr.format(v.pricePerDay)}
-                <span className="text-xs font-semibold text-muted"> / day</span>
-              </p>
-              <Link
-                href={`/vehicles/${v.id}`}
-                // phones: soft tint so a 2-col grid of CTAs doesn't overpower the photos; solid red from sm up
-                className="mt-2.5 inline-flex items-center justify-center gap-1.5 rounded-md bg-blush py-2 text-center text-xs font-semibold text-brand sm:mt-3 sm:transition sm:bg-brand sm:py-2.5 sm:text-white sm:hover:bg-brand-dark"
-              >
-                Book Now
-                <ArrowRight className="size-3.5" aria-hidden />
-                <span className="sr-only"> {v.name}</span>
-              </Link>
-            </li>
+              {t.label}
+            </button>
           ))}
-        </ul>
+        </div>
+
+        {status === "loading" ? (
+          <ul className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-hidden>
+            {[0, 1, 2].map((n) => (
+              <li key={n} className="overflow-hidden rounded-2xl border border-line">
+                <div className="aspect-[16/10] animate-pulse bg-line/70" />
+                <div className="space-y-3 p-4">
+                  <div className="h-4 w-2/3 animate-pulse rounded bg-line" />
+                  <div className="h-3 w-1/2 animate-pulse rounded bg-line/80" />
+                  <div className="h-10 animate-pulse rounded bg-line/70" />
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : status === "error" && shown.length === 0 ? (
+          <div className="mt-8 rounded-2xl border border-line px-5 py-10 text-center">
+            <p className="text-sm text-muted">The fleet couldn&rsquo;t be loaded just now.</p>
+            <Link href="/vehicles" className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline">
+              Open the vehicles page <ArrowRight className="size-4" aria-hidden />
+            </Link>
+          </div>
+        ) : shown.length === 0 ? (
+          <p className="mt-8 text-sm text-muted">
+            Nothing in this category right now.{" "}
+            <Link href="/vehicles" className="font-semibold text-brand hover:underline">
+              Browse the full fleet
+            </Link>
+            .
+          </p>
+        ) : (
+          <ul className="reveal-stagger mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {shown.map((v) => (
+              <li key={v.id} className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-white transition-colors hover:border-brand/25">
+                <Link href={`/vehicles/${v.id}`} className="relative block aspect-[16/10] overflow-hidden bg-[#efece8]">
+                  <span className="absolute left-3 top-3 z-10 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-ink">
+                    {categoryBadge[v.category]}
+                  </span>
+                  <Image
+                    src={v.image && v.image.trim() ? v.image.trim() : "/images/photos/v-himalayan.jpg"}
+                    alt={v.name || "Vehicle"}
+                    fill
+                    sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
+                    className="object-cover transition duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                  />
+                </Link>
+                <div className="flex flex-1 flex-col p-4 sm:p-5">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{v.brand}</p>
+                  <h3 className="mt-1 text-[17px] font-bold leading-snug text-ink">
+                    <Link href={`/vehicles/${v.id}`} className="hover:text-brand">
+                      {v.name}
+                    </Link>
+                  </h3>
+                  <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-muted">
+                    <span className="inline-flex items-center gap-1 text-ink">
+                      <Star className="size-3.5 fill-amber-400 text-amber-400" aria-hidden />
+                      <span className="font-semibold">{v.rating.toFixed(1)}</span>
+                    </span>
+                    <span>({v.reviews} reviews)</span>
+                    <span aria-hidden>·</span>
+                    <span>{v.fuelType}</span>
+                    <span aria-hidden>·</span>
+                    <span>{v.transmission}</span>
+                  </p>
+                  <p className="mt-4 text-[20px] font-bold tracking-tight text-ink">
+                    ₹{inr.format(v.pricePerDay)}
+                    <span className="text-sm font-medium text-muted"> / day</span>
+                  </p>
+                  <div className="mt-4 grid grid-cols-2 gap-2">
+                    <Link
+                      href={`/vehicles/${v.id}`}
+                      className="inline-flex items-center justify-center rounded-md border border-line px-3 py-2.5 text-center text-[13px] font-semibold text-ink transition hover:border-ink"
+                    >
+                      View Details
+                    </Link>
+                    <Link
+                      href={`/vehicles/${v.id}/book`}
+                      className="inline-flex items-center justify-center gap-1 rounded-md bg-brand px-3 py-2.5 text-center text-[13px] font-semibold text-white transition hover:bg-brand-dark active:translate-y-px"
+                    >
+                      Book Now
+                      <ArrowRight className="size-3.5" aria-hidden />
+                    </Link>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
       </Container>
     </section>
   );

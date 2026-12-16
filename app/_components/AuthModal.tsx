@@ -320,7 +320,8 @@ export function AuthModal() {
       />
 
       {/* Modal Dialog */}
-      <div className="relative w-full max-w-md overflow-hidden rounded-3xl bg-white p-6 shadow-2xl transition-all sm:p-8 z-10 my-8">
+      <div className="relative z-10 my-8 w-full max-w-md overflow-hidden rounded-3xl border border-rose-100 bg-gradient-to-b from-white via-white to-rose-50/50 p-6 shadow-[0_30px_90px_-35px_rgba(11,17,25,0.55)] transition-all sm:p-8">
+        <div aria-hidden className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand via-orange-400 to-amber-300" />
         {/* Close Button */}
         <button
           type="button"
@@ -373,8 +374,8 @@ export function AuthModal() {
               onClick={() => switchMode("login")}
               className={`rounded-lg py-2 transition ${
                 authModalMode === "login"
-                  ? "bg-white text-ink shadow-sm font-bold"
-                  : "text-muted hover:text-ink"
+                  ? "bg-gradient-to-r from-brand to-orange-500 text-white shadow-md shadow-brand/20 font-bold"
+                  : "text-muted hover:bg-white/80 hover:text-brand"
               }`}
             >
               Sign In
@@ -384,8 +385,8 @@ export function AuthModal() {
               onClick={() => switchMode("register")}
               className={`rounded-lg py-2 transition ${
                 authModalMode === "register"
-                  ? "bg-white text-ink shadow-sm font-bold"
-                  : "text-muted hover:text-ink"
+                  ? "bg-gradient-to-r from-brand to-orange-500 text-white shadow-md shadow-brand/20 font-bold"
+                  : "text-muted hover:bg-white/80 hover:text-brand"
               }`}
             >
               Register
@@ -395,8 +396,8 @@ export function AuthModal() {
               onClick={() => switchMode("otp")}
               className={`rounded-lg py-2 transition ${
                 authModalMode === "otp"
-                  ? "bg-white text-ink shadow-sm font-bold"
-                  : "text-muted hover:text-ink"
+                  ? "bg-gradient-to-r from-brand to-orange-500 text-white shadow-md shadow-brand/20 font-bold"
+                  : "text-muted hover:bg-white/80 hover:text-brand"
               }`}
             >
               Mobile OTP
@@ -416,7 +417,7 @@ export function AuthModal() {
         )}
 
         {successMsg && (
-          <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-800">
+          <div role="status" className="mt-4 flex items-start gap-2.5 rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50 to-teal-50 p-4 text-xs text-emerald-900 shadow-sm">
             <CheckCircle2 className="size-4 shrink-0 text-emerald-600 mt-0.5" />
             <div className="flex-1">
               <p className="font-semibold">{successMsg}</p>

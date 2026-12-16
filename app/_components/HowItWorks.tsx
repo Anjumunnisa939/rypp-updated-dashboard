@@ -1,4 +1,3 @@
-import { ArrowRight } from "lucide-react";
 import { steps } from "../_lib/data";
 import { Container } from "./ui";
 
@@ -6,24 +5,17 @@ export function HowItWorks() {
   return (
     <section id="how-it-works" className="pb-14 lg:pb-16" aria-labelledby="how-heading">
       <Container className="relative">
-        <h2 id="how-heading" className="text-[22px] font-bold tracking-tight text-ink sm:text-[28px] lg:text-[34px]">
+        <h2 id="how-heading" className="page-typewriter text-[22px] font-bold tracking-tight text-ink sm:text-[28px] lg:text-[34px]">
           How It Works
         </h2>
         <p className="mt-1.5 text-[13px] text-muted sm:text-sm">Get on the road in just a few simple steps.</p>
-
-        <div
-          className="pointer-events-none absolute -right-4 bottom-2 hidden size-[150px] place-items-center rounded-full border-[14px] border-blush/70 xl:grid"
-          aria-hidden
-        >
-          <ArrowRight className="size-14 text-blush" strokeWidth={3} />
-        </div>
 
         <div className="relative mt-8">
           <div
             aria-hidden
             className="pointer-events-none absolute left-8 right-[22%] top-8 hidden h-px bg-line lg:block"
           />
-          <ol className="grid gap-6 sm:grid-cols-2 sm:gap-8 lg:grid-cols-[repeat(4,minmax(0,1fr))_minmax(0,0.8fr)]">
+          <ol className="reveal-stagger grid gap-6 sm:grid-cols-2 sm:gap-8 lg:grid-cols-[repeat(4,minmax(0,1fr))_minmax(0,0.8fr)]">
             {steps.map((s, i) => (
               // phones: number beside the text, linked by a vertical line; sm+: centred column
               <li key={s.n} className="relative flex items-center gap-4 sm:block sm:text-center">

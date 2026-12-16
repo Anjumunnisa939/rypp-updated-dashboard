@@ -112,7 +112,7 @@ export function VehicleDetailPageContent({ vehicle, dates, similarVehicles = [] 
                 fill
                 priority
                 sizes="(min-width: 1024px) 60vw, 100vw"
-                className="object-cover transition-transform duration-300"
+                className="object-cover transition duration-500 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
               />
 
               {/* Badge */}
@@ -248,7 +248,7 @@ export function VehicleDetailPageContent({ vehicle, dates, similarVehicles = [] 
           </div>
 
           {/* RIGHT COLUMN: STICKY BOOKING CARD */}
-          <div className="lg:sticky lg:top-28 bg-white rounded-2xl border border-line p-5 sm:p-6 shadow-xl space-y-5">
+          <div className="bg-white rounded-2xl border border-line p-5 sm:p-6 shadow-xl space-y-5 lg:sticky lg:top-[calc(var(--header-h,92px)+1rem)]">
             {/* Price Header & Wishlist */}
             <div className="flex items-center justify-between">
               <div>
@@ -281,23 +281,23 @@ export function VehicleDetailPageContent({ vehicle, dates, similarVehicles = [] 
             <div className="space-y-3.5 text-xs font-medium">
               <div>
                 <label className="block text-ink font-semibold mb-1">Pickup Date & Time</label>
-                <div className="grid grid-cols-1 min-[400px]:grid-cols-[1fr_120px] gap-2">
+                <div className="grid grid-cols-1 gap-2 min-[520px]:grid-cols-[minmax(0,1fr)_9rem]">
                   <div className="relative">
-                    <Calendar className="absolute left-3 top-2.5 size-4 text-brand" />
+                    <Calendar className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-brand" />
                     <input
                       type="date"
                       value={pickupDate}
                       min={dates.today}
                       onChange={(e) => setPickupDate(e.target.value)}
-                      className="w-full rounded-lg border border-line bg-white py-2 pl-9 pr-2 text-ink focus:border-brand focus:outline-none"
+                      className="w-full min-w-0 rounded-lg border border-line bg-white py-3 pl-9 pr-2 text-base text-ink focus:border-brand focus:outline-none sm:py-2.5 sm:text-sm"
                     />
                   </div>
                   <div className="relative">
-                    <Clock className="absolute left-2.5 top-2.5 size-4 text-muted" />
+                    <Clock className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted" />
                     <select
                       value={pickupTime}
                       onChange={(e) => setPickupTime(e.target.value)}
-                      className="w-full rounded-lg border border-line bg-white py-2 pl-8 pr-2 text-ink focus:border-brand focus:outline-none"
+                      className="w-full min-w-0 rounded-lg border border-line bg-white py-3 pl-8 pr-2 text-base text-ink focus:border-brand focus:outline-none sm:py-2.5 sm:text-sm"
                     >
                       {TIME_SLOTS.map((t) => (
                         <option key={t}>{t}</option>
@@ -309,23 +309,23 @@ export function VehicleDetailPageContent({ vehicle, dates, similarVehicles = [] 
 
               <div>
                 <label className="block text-ink font-semibold mb-1">Drop Date & Time</label>
-                <div className="grid grid-cols-1 min-[400px]:grid-cols-[1fr_120px] gap-2">
+                <div className="grid grid-cols-1 gap-2 min-[520px]:grid-cols-[minmax(0,1fr)_9rem]">
                   <div className="relative">
-                    <Calendar className="absolute left-3 top-2.5 size-4 text-brand" />
+                    <Calendar className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-brand" />
                     <input
                       type="date"
                       value={dropDate}
                       min={pickupDate}
                       onChange={(e) => setDropDate(e.target.value)}
-                      className="w-full rounded-lg border border-line bg-white py-2 pl-9 pr-2 text-ink focus:border-brand focus:outline-none"
+                      className="w-full min-w-0 rounded-lg border border-line bg-white py-3 pl-9 pr-2 text-base text-ink focus:border-brand focus:outline-none sm:py-2.5 sm:text-sm"
                     />
                   </div>
                   <div className="relative">
-                    <Clock className="absolute left-2.5 top-2.5 size-4 text-muted" />
+                    <Clock className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted" />
                     <select
                       value={dropTime}
                       onChange={(e) => setDropTime(e.target.value)}
-                      className="w-full rounded-lg border border-line bg-white py-2 pl-8 pr-2 text-ink focus:border-brand focus:outline-none"
+                      className="w-full min-w-0 rounded-lg border border-line bg-white py-3 pl-8 pr-2 text-base text-ink focus:border-brand focus:outline-none sm:py-2.5 sm:text-sm"
                     >
                       {TIME_SLOTS.map((t) => (
                         <option key={t}>{t}</option>
@@ -345,7 +345,7 @@ export function VehicleDetailPageContent({ vehicle, dates, similarVehicles = [] 
             </Link>
 
             {/* 3 Trust Features */}
-            <div className="grid grid-cols-3 gap-2 pt-2 border-t border-line text-center text-[11px] font-semibold text-ink/80">
+            <div className="grid grid-cols-3 gap-2 border-t border-line pt-3 text-center text-[11px] font-semibold leading-tight text-ink/80">
               <div className="flex flex-col items-center space-y-1">
                 <ShieldCheck className="size-5 text-brand" />
                 <span>Secure Booking</span>
@@ -523,34 +523,42 @@ export function VehicleDetailPageContent({ vehicle, dates, similarVehicles = [] 
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 sm:gap-4">
+          <div className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 lg:grid-cols-3">
             {similarVehicles.map((item) => (
-              <div key={item.id} className="rounded-xl border border-line bg-white overflow-hidden shadow-2xs hover:shadow-md transition">
-                <div className="relative aspect-[16/10] w-full overflow-hidden bg-gray-100">
+              <div key={item.id} className="group overflow-hidden rounded-xl border border-line bg-white">
+                <Link href={`/vehicles/${item.id}`} className="relative block aspect-[16/10] w-full overflow-hidden bg-gray-100">
                   <Image
                     src={item.image && item.image.trim() ? item.image.trim() : "/images/photos/v-himalayan.jpg"}
                     alt={item.name || "Vehicle"}
                     fill
-                    sizes="(min-width: 1280px) 200px, (min-width: 768px) 33vw, 50vw"
-                    className="object-cover"
+                    sizes="(min-width: 1024px) 320px, (min-width: 420px) 50vw, 100vw"
+                    className="object-cover transition duration-500 group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                   />
-                </div>
-                <div className="p-3 space-y-2">
-                  <h4 className="font-bold text-ink text-xs line-clamp-1">{item.name}</h4>
-                  <div className="flex items-center gap-1 text-[11px] text-amber-500 font-semibold">
+                </Link>
+                <div className="space-y-2 p-3.5">
+                  <h4 className="line-clamp-2 text-sm font-bold text-ink">{item.name}</h4>
+                  <div className="flex items-center gap-1 text-[12px] font-semibold text-amber-500">
                     <Star className="size-3 fill-amber-500 text-amber-500" />
                     <span>{item.rating}</span>
-                    <span className="text-muted">({item.reviews})</span>
+                    <span className="font-normal text-muted">({item.reviews})</span>
                   </div>
-                  <div className="font-extrabold text-ink text-xs">
+                  <div className="text-sm font-bold text-ink">
                     ₹ {item.pricePerDay.toLocaleString()} <span className="font-normal text-muted">/ day</span>
                   </div>
-                  <Link
-                    href={`/vehicles/${item.id}`}
-                    className="w-full inline-flex items-center justify-center gap-1 rounded-lg bg-brand py-2 text-[11px] font-semibold text-white sm:transition sm:hover:bg-brand-dark"
-                  >
-                    Book Now <ArrowRight className="size-3" />
-                  </Link>
+                  <div className="grid grid-cols-2 gap-2 pt-1">
+                    <Link
+                      href={`/vehicles/${item.id}`}
+                      className="inline-flex items-center justify-center rounded-lg border border-line py-2 text-[12px] font-semibold text-ink hover:border-ink"
+                    >
+                      View Details
+                    </Link>
+                    <Link
+                      href={`/vehicles/${item.id}/book`}
+                      className="inline-flex items-center justify-center gap-1 rounded-lg bg-brand py-2 text-[12px] font-semibold text-white hover:bg-brand-dark"
+                    >
+                      Book Now <ArrowRight className="size-3" />
+                    </Link>
+                  </div>
                 </div>
               </div>
             ))}
@@ -573,7 +581,7 @@ export function VehicleDetailPageContent({ vehicle, dates, similarVehicles = [] 
                 <div key={idx} className="rounded-xl border border-line bg-gray-50/50 overflow-hidden">
                   <button
                     onClick={() => toggleFaq(idx)}
-                    className="flex w-full items-center justify-between p-4 text-xs font-bold text-ink text-left"
+                    className="flex w-full items-start justify-between gap-3 p-4 text-left text-sm font-semibold text-ink"
                   >
                     <span>{faq.question}</span>
                     {isOpen ? <ChevronUp className="size-4 text-muted shrink-0" /> : <ChevronDown className="size-4 text-muted shrink-0" />}

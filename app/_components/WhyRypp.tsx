@@ -15,7 +15,7 @@ const reasons = [
 function Phone() {
   return (
     <div
-      className="relative mx-auto h-[300px] w-[152px] shrink-0 rounded-[34px] border-[6px] border-ink bg-white shadow-[0_24px_40px_-18px_rgba(11,17,25,0.55)] sm:h-[330px] sm:w-[166px]"
+      className="float-gentle relative mx-auto h-[300px] w-[152px] shrink-0 rounded-[34px] border-[6px] border-ink bg-white shadow-[0_24px_40px_-18px_rgba(11,17,25,0.55)] motion-reduce:animate-none sm:h-[330px] sm:w-[166px]"
       aria-hidden
     >
       <div className="absolute left-1/2 top-0 h-5 w-16 -translate-x-1/2 rounded-b-2xl bg-ink" />
@@ -32,25 +32,25 @@ export function WhyRypp() {
       <Container>
         <div className="grid gap-8 lg:grid-cols-[1.9fr_1fr]">
           <div>
-            <h2 id="why-rypp" className="text-[22px] font-bold tracking-tight text-ink sm:text-[28px] lg:text-[34px]">
+            <h2 id="why-rypp" className="page-typewriter text-[22px] font-bold tracking-tight text-ink sm:text-[28px] lg:text-[34px]">
               Why RYPP?
             </h2>
             <p className="mt-1.5 text-[13px] text-muted sm:text-sm">More than just rentals — a better way to move.</p>
-            <ul className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
+            <ul className="reveal-stagger mt-6 grid sm:grid-cols-2 sm:gap-x-8">
               {reasons.map(({ icon: Icon, title, text }) => (
-                <li key={title} className="rounded-2xl border border-line bg-white px-3 py-6 text-center">
-                  <span className="mx-auto grid size-[54px] place-items-center rounded-full bg-white shadow-[0_0_0_7px_#fdeaea]">
-                    <Icon className="h-6 text-brand" />
-                  </span>
-                  <h3 className="mt-5 text-[13px] font-bold text-ink">{title}</h3>
-                  <p className="mt-1 text-[11px] leading-snug text-muted">{text}</p>
+                <li key={title} className="flex gap-4 border-t border-line py-5">
+                  <Icon className="mt-0.5 h-6 shrink-0 text-brand" />
+                  <div className="min-w-0">
+                    <h3 className="text-[15px] font-semibold text-ink">{title}</h3>
+                    <p className="mt-1 text-[13px] leading-relaxed text-muted">{text}</p>
+                  </div>
                 </li>
               ))}
             </ul>
           </div>
 
           {/* side-by-side on sm and xl; stacked at lg where the sidebar column is too narrow for text + phone */}
-          <div className="relative flex flex-col items-center gap-6 overflow-hidden rounded-2xl bg-blush p-6 text-center sm:flex-row sm:items-center sm:justify-around sm:gap-4 sm:p-7 sm:text-left lg:flex-col lg:text-center xl:flex-row xl:justify-between xl:text-left">
+          <div className="relative flex flex-col items-center gap-6 overflow-hidden rounded-2xl bg-[#f6f4f1] p-6 text-center sm:flex-row sm:items-center sm:justify-around sm:gap-4 sm:p-7 sm:text-left lg:flex-col lg:text-center xl:flex-row xl:justify-between xl:text-left">
             <div className="min-w-0">
               <h3 className="text-lg font-bold leading-tight text-ink sm:text-xl">
                 Download the
