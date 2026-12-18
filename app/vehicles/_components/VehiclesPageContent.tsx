@@ -33,6 +33,7 @@ import {
 } from "../../_lib/vehiclesData";
 import { vehiclesApi } from "../../_lib/api/vehicles";
 import { Container } from "../../_components/ui";
+import { useLocation } from "../../_context/LocationContext";
 
 // Custom Scooter SVG Icon for header pills
 function ScooterIcon({ className = "size-4" }: { className?: string }) {
@@ -56,15 +57,23 @@ function ScooterIcon({ className = "size-4" }: { className?: string }) {
   );
 }
 
-export function VehiclesPageContent() {
+export function VehiclesPageContent({
+  initialSearch = "",
+  initialCategory = "all",
+}: {
+  initialSearch?: string;
+  initialCategory?: VehicleCategory;
+}) {
+  const { city } = useLocation();
+
   // --- Live API States ---
   const [apiVehicles, setApiVehicles] = useState<Vehicle[]>([]);
   const [isLoadingVehicles, setIsLoadingVehicles] = useState<boolean>(true);
   const [isLiveApi, setIsLiveApi] = useState<boolean>(false);
 
   // --- Filtering & UI States ---
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState<VehicleCategory>("all");
+  const [searchQuery, setSearchQuery] = useState(initialSearch);
+  const [selectedCategory, setSelectedCategory] = useState<VehicleCategory>(initialCategory);
   const [maxPrice, setMaxPrice] = useState<number>(10000);
   const [selectedFuel, setSelectedFuel] = useState<FuelType[]>([]);
   const [selectedTransmission, setSelectedTransmission] = useState<TransmissionType[]>([]);
@@ -501,12 +510,12 @@ export function VehiclesPageContent() {
         <Container className="relative z-10">
           <div className="grid lg:grid-cols-[1fr_auto] gap-8 items-center">
             <div className="max-w-2xl space-y-3">
-              <span className="inline-block text-xs font-bold uppercase tracking-[0.25em] text-brand bg-brand/10 px-3 py-1 rounded-full border border-brand/20">
+              <span className="inline-block text-xs font-bold uppercase tracking-[0.25em] text-white/85 bg-white/10 px-3 py-1 rounded-full border border-white/20">
                 BIKE &bull; CAR &bull; RENTALS
               </span>
               <h1 className="text-[28px] min-[400px]:text-[32px] sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-tight">
                 Find Your <br />
-                <span className="text-brand">Perfect Ride</span>
+                <span className="text-blue-300">Perfect Ride</span>
               </h1>
               <p className="text-white/80 text-sm sm:text-lg max-w-xl font-normal leading-relaxed pt-1">
                 Choose from a wide range of bikes, scooters and cars for every journey.
@@ -519,7 +528,7 @@ export function VehiclesPageContent() {
               <p className="font-script text-5xl text-white/90 -rotate-6 select-none">
                 Ride
                 <br />
-                <span className="text-brand ml-6">Explore</span>
+                <span className="text-blue-300 ml-6">Explore</span>
                 <br />
                 <span className="ml-12 text-white">Belong</span>
               </p>
@@ -530,7 +539,7 @@ export function VehiclesPageContent() {
           <div className="mt-8 sm:mt-10 max-w-4xl">
             <div className="bg-white rounded-2xl p-2.5 sm:p-3 shadow-2xl border border-line flex flex-col sm:flex-row items-center gap-3">
               <div className="relative flex w-full min-w-0 flex-1 items-center">
-                <Search className="absolute left-4 size-5 text-brand shrink-0" />
+                <Search className="absolute left-4 size-5 text-muted shrink-0" />
                 <input
                   type="text"
                   value={searchQuery}
@@ -576,7 +585,7 @@ export function VehiclesPageContent() {
                 }}
                 className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-semibold whitespace-nowrap transition ${
                   selectedCategory === "all"
-                    ? "bg-brand text-white shadow-md shadow-brand/20"
+                    ? "bg-ink text-white"
                     : "bg-gray-100 text-ink/80 hover:bg-gray-200"
                 }`}
               >
@@ -591,7 +600,7 @@ export function VehiclesPageContent() {
                 }}
                 className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-semibold whitespace-nowrap transition ${
                   selectedCategory === "bike"
-                    ? "bg-brand text-white shadow-md shadow-brand/20"
+                    ? "bg-ink text-white"
                     : "bg-gray-100 text-ink/80 hover:bg-gray-200"
                 }`}
               >
@@ -606,7 +615,7 @@ export function VehiclesPageContent() {
                 }}
                 className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-semibold whitespace-nowrap transition ${
                   selectedCategory === "scooter"
-                    ? "bg-brand text-white shadow-md shadow-brand/20"
+                    ? "bg-ink text-white"
                     : "bg-gray-100 text-ink/80 hover:bg-gray-200"
                 }`}
               >
@@ -621,7 +630,7 @@ export function VehiclesPageContent() {
                 }}
                 className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-semibold whitespace-nowrap transition ${
                   selectedCategory === "car"
-                    ? "bg-brand text-white shadow-md shadow-brand/20"
+                    ? "bg-ink text-white"
                     : "bg-gray-100 text-ink/80 hover:bg-gray-200"
                 }`}
               >
@@ -635,7 +644,7 @@ export function VehiclesPageContent() {
               <span className="text-muted font-medium inline-flex items-center gap-1.5">
                 <span className="hidden sm:inline">Showing </span>
                 <strong className="text-ink font-bold">{filteredVehicles.length}</strong> vehicles
-                <span className="hidden sm:inline"> in Bengaluru</span>
+                <span className="hidden sm:inline"> in {city}</span>
                 <button
                   type="button"
                   onClick={fetchVehicles}
@@ -767,11 +776,11 @@ export function VehiclesPageContent() {
                   return (
                     <div
                       key={vehicle.id}
-                      className="group relative flex min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-white transition-colors duration-300 hover:border-ink/20"
+                      className="group relative flex min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-[0_8px_24px_-20px_rgba(11,17,25,0.4)] transition-[border-color,box-shadow] duration-300 hover:border-accent/30 hover:shadow-[0_16px_32px_-22px_rgba(11,17,25,0.45)]"
                     >
                       {/* Image Container with Wishlist Heart */}
-                      <div className="relative aspect-[16/10] w-full overflow-hidden bg-gray-100">
-                        <Link href={`/vehicles/${vehicle.id}`} className="block size-full">
+                      <div className="relative m-2 mb-0 aspect-[16/10] overflow-hidden rounded-xl border border-line bg-surface">
+                        <Link href={`/vehicles/${vehicle.id}`} className="relative block size-full">
                           <Image
                             src={safeImage}
                             alt={vehicle.name || "Vehicle"}
@@ -890,7 +899,7 @@ export function VehiclesPageContent() {
                     onClick={() => setCurrentPage(pageNum)}
                     className={`grid size-9 place-items-center rounded-full text-xs font-bold transition ${
                       currentPage === pageNum
-                        ? "bg-brand text-white shadow-md shadow-brand/30"
+                        ? "bg-ink text-white"
                         : "border border-line bg-white text-ink hover:bg-gray-100"
                     }`}
                   >
@@ -956,7 +965,7 @@ export function VehiclesPageContent() {
         {/* --- TRUST FEATURES ROW --- */}
         <div className="mt-12 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-4 gap-y-6 pt-6 border-t border-line text-center sm:text-left">
           <div className="flex flex-col sm:flex-row items-center gap-3">
-            <div className="grid size-10 place-items-center rounded-full bg-brand/10 text-brand shrink-0">
+            <div className="grid size-10 place-items-center rounded-full bg-accent/10 text-accent shrink-0">
               <ShieldCheck className="size-5" />
             </div>
             <div>
@@ -966,7 +975,7 @@ export function VehiclesPageContent() {
           </div>
 
           <div className="flex flex-col sm:flex-row items-center gap-3">
-            <div className="grid size-10 place-items-center rounded-full bg-brand/10 text-brand shrink-0">
+            <div className="grid size-10 place-items-center rounded-full bg-accent/10 text-accent shrink-0">
               <Tag className="size-5" />
             </div>
             <div>
@@ -976,7 +985,7 @@ export function VehiclesPageContent() {
           </div>
 
           <div className="flex flex-col sm:flex-row items-center gap-3">
-            <div className="grid size-10 place-items-center rounded-full bg-brand/10 text-brand shrink-0">
+            <div className="grid size-10 place-items-center rounded-full bg-accent/10 text-accent shrink-0">
               <Calendar className="size-5" />
             </div>
             <div>
@@ -986,7 +995,7 @@ export function VehiclesPageContent() {
           </div>
 
           <div className="flex flex-col sm:flex-row items-center gap-3">
-            <div className="grid size-10 place-items-center rounded-full bg-brand/10 text-brand shrink-0">
+            <div className="grid size-10 place-items-center rounded-full bg-accent/10 text-accent shrink-0">
               <Headphones className="size-5" />
             </div>
             <div>
@@ -996,7 +1005,7 @@ export function VehiclesPageContent() {
           </div>
 
           <div className="flex flex-col sm:flex-row items-center gap-3 col-span-2 sm:col-span-1">
-            <div className="grid size-10 place-items-center rounded-full bg-brand/10 text-brand shrink-0">
+            <div className="grid size-10 place-items-center rounded-full bg-accent/10 text-accent shrink-0">
               <Star className="size-5 fill-brand text-brand" />
             </div>
             <div>

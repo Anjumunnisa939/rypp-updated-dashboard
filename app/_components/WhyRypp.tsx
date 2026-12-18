@@ -39,7 +39,7 @@ export function WhyRypp() {
             <ul className="reveal-stagger mt-6 grid sm:grid-cols-2 sm:gap-x-8">
               {reasons.map(({ icon: Icon, title, text }) => (
                 <li key={title} className="flex gap-4 border-t border-line py-5">
-                  <Icon className="mt-0.5 h-6 shrink-0 text-brand" />
+                  <Icon className="mt-0.5 h-6 shrink-0 text-accent" />
                   <div className="min-w-0">
                     <h3 className="text-[15px] font-semibold text-ink">{title}</h3>
                     <p className="mt-1 text-[13px] leading-relaxed text-muted">{text}</p>
@@ -50,7 +50,7 @@ export function WhyRypp() {
           </div>
 
           {/* side-by-side on sm and xl; stacked at lg where the sidebar column is too narrow for text + phone */}
-          <div className="relative flex flex-col items-center gap-6 overflow-hidden rounded-2xl bg-[#f6f4f1] p-6 text-center sm:flex-row sm:items-center sm:justify-around sm:gap-4 sm:p-7 sm:text-left lg:flex-col lg:text-center xl:flex-row xl:justify-between xl:text-left">
+          <div className="relative flex flex-col items-center gap-6 overflow-hidden rounded-2xl border border-line bg-surface p-6 text-center sm:flex-row sm:items-center sm:justify-around sm:gap-4 sm:p-7 sm:text-left lg:flex-col lg:text-center xl:flex-row xl:justify-between xl:text-left">
             <div className="min-w-0">
               <h3 className="text-lg font-bold leading-tight text-ink sm:text-xl">
                 Download the
@@ -58,8 +58,8 @@ export function WhyRypp() {
                 RYPP App
               </h3>
               <div className="mt-2 flex justify-center gap-2 sm:justify-start lg:justify-center xl:justify-start" aria-hidden>
-                <span className="h-0.5 w-9 rounded-full bg-brand" />
-                <span className="h-0.5 w-9 rounded-full bg-brand" />
+                <span className="h-0.5 w-9 rounded-full bg-accent" />
+                <span className="h-0.5 w-9 rounded-full bg-accent/30" />
               </div>
               <p className="mt-2 text-[12px] leading-snug text-muted">
                 Book, manage and extend

@@ -43,7 +43,7 @@ export function AboutHero() {
                 onClick={() => setVideoOpen(true)}
                 className="inline-flex items-center gap-3 rounded-lg border border-line bg-white px-5 py-3 text-sm font-semibold text-ink shadow-sm transition hover:border-brand/40 hover:bg-line/30"
               >
-                <span className="flex size-7 items-center justify-center rounded-full bg-brand/10 text-brand">
+                <span className="flex size-7 items-center justify-center rounded-full bg-accent/10 text-accent">
                   <Play className="size-3.5 fill-brand ml-0.5" />
                 </span>
                 <span>Watch Video</span>
@@ -57,7 +57,7 @@ export function AboutHero() {
             {/* 4-up only where the column is wide enough: full-width tablets, and very wide desktops */}
             <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-2 lg:gap-3.5 2xl:grid-cols-4">
               <div className="flex items-center gap-3 rounded-xl border border-line/80 bg-slate-50/70 p-3.5 transition hover:border-brand/30 hover:bg-white hover:shadow-sm">
-                <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand">
+                <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent/10 text-accent">
                   <Car className="size-5" />
                 </div>
                 <div>
@@ -69,7 +69,7 @@ export function AboutHero() {
               </div>
 
               <div className="flex items-center gap-3 rounded-xl border border-line/80 bg-slate-50/70 p-3.5 transition hover:border-brand/30 hover:bg-white hover:shadow-sm">
-                <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand">
+                <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent/10 text-accent">
                   <Users className="size-5" />
                 </div>
                 <div>
@@ -81,7 +81,7 @@ export function AboutHero() {
               </div>
 
               <div className="flex items-center gap-3 rounded-xl border border-line/80 bg-slate-50/70 p-3.5 transition hover:border-brand/30 hover:bg-white hover:shadow-sm">
-                <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand">
+                <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent/10 text-accent">
                   <MapPin className="size-5" />
                 </div>
                 <div>
@@ -93,7 +93,7 @@ export function AboutHero() {
               </div>
 
               <div className="flex items-center gap-3 rounded-xl border border-line/80 bg-slate-50/70 p-3.5 transition hover:border-brand/30 hover:bg-white hover:shadow-sm">
-                <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand">
+                <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent/10 text-accent">
                   <ShieldCheck className="size-5" />
                 </div>
                 <div>
@@ -127,7 +127,7 @@ export function AboutHero() {
                   <span className="font-script text-2xl font-bold tracking-wide text-white drop-shadow-md sm:text-4xl md:text-5xl">
                     Ride <span className="text-brand drop-shadow">Your Way.</span>
                   </span>
-                  <div className="mt-0.5 h-1 w-full rounded-full bg-gradient-to-r from-brand to-red-400" />
+                  <div className="mt-0.5 h-1 w-full rounded-full bg-accent" />
                 </div>
               </div>
 

@@ -57,7 +57,7 @@ export function PopularVehicles() {
       : vehicleList;
 
   return (
-    <section id="vehicles" className="bg-white pb-16 pt-4 lg:pb-20" aria-labelledby="popular-vehicles">
+    <section id="vehicles" className="pb-14 pt-2 sm:pb-16 lg:pb-20" aria-labelledby="popular-vehicles">
       <Container>
         <div className="flex flex-col gap-5 border-b border-line pb-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -103,14 +103,14 @@ export function PopularVehicles() {
         ) : status === "error" && shown.length === 0 ? (
           <div className="mt-8 rounded-2xl border border-line px-5 py-10 text-center">
             <p className="text-sm text-muted">The fleet couldn&rsquo;t be loaded just now.</p>
-            <Link href="/vehicles" className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline">
+            <Link href="/vehicles" className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:underline">
               Open the vehicles page <ArrowRight className="size-4" aria-hidden />
             </Link>
           </div>
         ) : shown.length === 0 ? (
           <p className="mt-8 text-sm text-muted">
             Nothing in this category right now.{" "}
-            <Link href="/vehicles" className="font-semibold text-brand hover:underline">
+            <Link href="/vehicles" className="font-semibold text-accent hover:underline">
               Browse the full fleet
             </Link>
             .
@@ -118,8 +118,14 @@ export function PopularVehicles() {
         ) : (
           <ul className="reveal-stagger mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {shown.map((v) => (
-              <li key={v.id} className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-white transition-colors hover:border-brand/25">
-                <Link href={`/vehicles/${v.id}`} className="relative block aspect-[16/10] overflow-hidden bg-[#efece8]">
+              <li
+                key={v.id}
+                className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-[0_8px_24px_-20px_rgba(11,17,25,0.4)] transition-[border-color,box-shadow] duration-300 hover:border-accent/30 hover:shadow-[0_16px_32px_-22px_rgba(11,17,25,0.45)]"
+              >
+                <Link
+                  href={`/vehicles/${v.id}`}
+                  className="relative m-2 mb-0 block aspect-[16/10] overflow-hidden rounded-xl border border-line bg-surface"
+                >
                   <span className="absolute left-3 top-3 z-10 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-ink">
                     {categoryBadge[v.category]}
                   </span>
@@ -134,7 +140,7 @@ export function PopularVehicles() {
                 <div className="flex flex-1 flex-col p-4 sm:p-5">
                   <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{v.brand}</p>
                   <h3 className="mt-1 text-[17px] font-bold leading-snug text-ink">
-                    <Link href={`/vehicles/${v.id}`} className="hover:text-brand">
+                    <Link href={`/vehicles/${v.id}`} className="transition-colors hover:text-accent">
                       {v.name}
                     </Link>
                   </h3>

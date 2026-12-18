@@ -120,7 +120,7 @@ export function AboutStory() {
               {/* Purpose, Mission, Vision Row */}
               <div className="mt-6 grid gap-4 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
                 <div className="rounded-xl border border-line/70 bg-slate-50/50 p-4 transition hover:border-brand/30 hover:bg-white hover:shadow-sm">
-                  <div className="flex size-9 items-center justify-center rounded-lg bg-brand/10 text-brand">
+                  <div className="flex size-9 items-center justify-center rounded-lg bg-accent/10 text-accent">
                     <Target className="size-5" />
                   </div>
                   <h4 className="mt-3 text-sm font-bold text-ink">Our Purpose</h4>
@@ -130,7 +130,7 @@ export function AboutStory() {
                 </div>
 
                 <div className="rounded-xl border border-line/70 bg-slate-50/50 p-4 transition hover:border-brand/30 hover:bg-white hover:shadow-sm">
-                  <div className="flex size-9 items-center justify-center rounded-lg bg-brand/10 text-brand">
+                  <div className="flex size-9 items-center justify-center rounded-lg bg-accent/10 text-accent">
                     <Rocket className="size-5" />
                   </div>
                   <h4 className="mt-3 text-sm font-bold text-ink">Our Mission</h4>
@@ -140,7 +140,7 @@ export function AboutStory() {
                 </div>
 
                 <div className="rounded-xl border border-line/70 bg-slate-50/50 p-4 transition hover:border-brand/30 hover:bg-white hover:shadow-sm">
-                  <div className="flex size-9 items-center justify-center rounded-lg bg-brand/10 text-brand">
+                  <div className="flex size-9 items-center justify-center rounded-lg bg-accent/10 text-accent">
                     <Eye className="size-5" />
                   </div>
                   <h4 className="mt-3 text-sm font-bold text-ink">Our Vision</h4>
@@ -165,7 +165,7 @@ export function AboutStory() {
                         key={val.title}
                         className="rounded-xl border border-line/60 bg-slate-50/60 p-3 text-center transition hover:border-brand/30 hover:bg-white hover:shadow-sm"
                       >
-                        <div className="mx-auto flex size-8 items-center justify-center rounded-full bg-brand/10 text-brand">
+                        <div className="mx-auto flex size-8 items-center justify-center rounded-full bg-accent/10 text-accent">
                           <IconComp className="size-4" />
                         </div>
                         <div className="mt-2 text-xs font-bold text-ink leading-tight">

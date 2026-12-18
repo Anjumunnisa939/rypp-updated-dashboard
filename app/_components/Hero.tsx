@@ -21,7 +21,7 @@ const trust = [
 export function Hero() {
   return (
     <section
-      className="overflow-hidden bg-[#f6f4f1]"
+      className="overflow-hidden bg-surface"
       aria-labelledby="hero-heading"
     >
       <div className="mx-auto grid max-w-[1440px] lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:items-stretch">
@@ -41,8 +41,8 @@ export function Hero() {
               id="hero-heading"
               className="mt-3 animate-[fadeUp_0.8s_0.15s_ease-out_both] text-[32px] font-extrabold leading-[1.08] tracking-tight text-ink min-[400px]:text-[38px] sm:mt-4 sm:text-[52px] lg:text-[58px]"
             >
-              India's Next Gen
-              <span className="mt-1 block bg-gradient-to-r from-brand via-[#f07854] to-brand bg-clip-text text-transparent">
+              India&rsquo;s Next Gen
+              <span className="mt-1 block text-accent">
                 Vehicle Rental Platform
               </span>
             </h1>
@@ -66,7 +66,7 @@ export function Hero() {
                 href="#how-it-works"
                 className="group inline-flex items-center gap-3"
               >
-                <span className="grid size-11 place-items-center rounded-full border border-line bg-white text-ink transition-all duration-300 group-hover:scale-110 group-hover:border-brand group-hover:bg-brand group-hover:text-white">
+                <span className="grid size-11 place-items-center rounded-full border border-line bg-white text-ink transition-all duration-300 group-hover:border-accent group-hover:text-accent">
                   <Play className="size-4 fill-current" aria-hidden />
                 </span>
 
@@ -83,7 +83,7 @@ export function Hero() {
           </div>
 
           {/* Trust Indicators */}
-          <ul className="mt-8 grid max-w-[560px] grid-cols-2 gap-x-4 gap-y-5 border-t border-ink/10 pt-6 sm:mt-10 sm:grid-cols-4 sm:gap-x-3">
+          <ul className="mt-8 grid max-w-[560px] grid-cols-2 gap-x-4 gap-y-5 border-t border-line pt-6 sm:mt-10 sm:grid-cols-4 sm:gap-x-3">
 
             {trust.map(({ icon: Icon, top, bottom }, index) => (
               <li
@@ -91,7 +91,7 @@ export function Hero() {
                 style={{ animationDelay: `${0.6 + index * 0.12}s` }}
                 className="flex min-w-0 animate-[fadeUp_0.7s_ease-out_both] items-center gap-2.5"
               >
-                <span className="grid size-9 shrink-0 place-items-center text-brand transition-transform duration-300 hover:-translate-y-1 hover:scale-110">
+                <span className="grid size-9 shrink-0 place-items-center text-accent">
                   <Icon className="h-full max-w-full" />
                 </span>
 

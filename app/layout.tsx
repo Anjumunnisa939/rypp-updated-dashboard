@@ -23,9 +23,14 @@ export const metadata: Metadata = {
     "Rent bikes, scooters and cars for every journey. Affordable, flexible and reliable vehicle rentals across India.",
 };
 
+const themeScript = `try{if(localStorage.getItem("rypp-theme")==="dark"){document.documentElement.classList.add("dark")}}catch(e){}`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${poppins.variable} ${kaushan.variable} h-full antialiased`}>
+    <html lang="en" className={`${poppins.variable} ${kaushan.variable} h-full antialiased`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className="min-h-full flex flex-col">
         <AuthProvider>
           <LocationProvider>

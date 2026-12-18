@@ -92,7 +92,7 @@ export function AboutImpact() {
             return (
               // phones: icon above the text so labels get the full cell width; side by side from sm
               <div key={stat.label} className="flex flex-col items-start gap-2.5 sm:flex-row sm:items-center sm:gap-3.5">
-                <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand sm:size-11">
+                <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent sm:size-11">
                   <IconComp className="size-5" />
                 </div>
                 <div className="min-w-0">

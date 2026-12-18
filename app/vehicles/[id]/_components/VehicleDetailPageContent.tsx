@@ -400,7 +400,7 @@ export function VehicleDetailPageContent({ vehicle, dates, similarVehicles = [] 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {vehicle.highlights.map((h, i) => (
                     <div key={i} className="rounded-2xl border border-line bg-red-50/30 p-5 space-y-1.5">
-                      <div className="grid size-9 place-items-center rounded-full bg-brand/10 text-brand font-bold text-sm">
+                      <div className="grid size-9 place-items-center rounded-full bg-accent/10 text-accent font-bold text-sm">
                         ✦
                       </div>
                       <h4 className="font-bold text-ink text-sm">{h.title}</h4>

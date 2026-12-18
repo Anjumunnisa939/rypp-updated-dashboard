@@ -43,10 +43,10 @@ export const destinations = [
 ];
 
 export const steps = [
-  { n: "01", title: "Choose Vehicle", text: "Browse bikes, scooters or cars as per your need." },
-  { n: "02", title: "Select Date & Location", text: "Pick your trip dates and location." },
-  { n: "03", title: "Book & Pay", text: "Confirm your booking with secure payment." },
-  { n: "04", title: "Ride & Enjoy", text: "Pick up your vehicle and start your journey." },
+  { n: "01", title: "Choose Vehicle", text: "Browse bikes, scooters or cars as per your need.", image: "/images/photos/step-choose.jpg" },
+  { n: "02", title: "Select Date & Location", text: "Pick your trip dates and location.", image: "/images/photos/step-date-location.jpg" },
+  { n: "03", title: "Book & Pay", text: "Confirm your booking with secure payment.", image: "/images/photos/step-book-pay.jpg" },
+  { n: "04", title: "Ride & Enjoy", text: "Pick up your vehicle and start your journey.", image: "/images/photos/step-ride.jpg" },
 ];
 
 export const testimonials = [

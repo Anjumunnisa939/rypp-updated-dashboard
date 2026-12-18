@@ -6,7 +6,7 @@ import { Container, SectionHeading } from "./ui";
 
 export function ChooseRide() {
   return (
-    <section className="bg-gradient-to-br from-rose-50 via-white to-orange-50/70 py-14 lg:py-16" aria-labelledby="choose-ride">
+    <section className="bg-white py-12 sm:py-14 lg:py-16" aria-labelledby="choose-ride">
       <Container>
         <div id="choose-ride">
           <SectionHeading
@@ -15,12 +15,12 @@ export function ChooseRide() {
             subtitle="From city commutes to weekend getaways — find the perfect vehicle for your journey."
           />
         </div>
-        <ul className="reveal-stagger mt-7 grid gap-5 md:grid-cols-3">
+        <ul className="reveal-stagger mt-7 grid gap-4 sm:gap-5 md:grid-cols-3">
           {categories.map((c) => (
             <li key={c.name}>
               <Link
                 href="/vehicles"
-                className="group relative block h-[260px] overflow-hidden rounded-2xl bg-ink shadow-[0_18px_40px_-24px_rgba(11,17,25,0.6)] lg:h-[296px]"
+                className="group relative block h-[200px] overflow-hidden rounded-2xl border border-line bg-ink shadow-[0_10px_28px_-20px_rgba(11,17,25,0.45)] transition-shadow duration-300 hover:shadow-[0_18px_36px_-22px_rgba(11,17,25,0.5)] min-[480px]:h-[240px] md:h-[230px] lg:h-[296px]"
               >
                 <Image
                   src={c.image}

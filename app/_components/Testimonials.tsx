@@ -12,7 +12,7 @@ export function Testimonials() {
 
   return (
     <section className="flex h-full flex-col justify-center bg-[#141a22] px-5 py-12 text-white sm:px-10 lg:px-14 lg:py-16" aria-labelledby="rider-stories">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/45">Riders</p>
+      <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/60">Riders</p>
       <h2 id="rider-stories" className="page-typewriter mt-2 text-[26px] font-bold tracking-tight sm:text-[32px]">
         What our riders say
       </h2>

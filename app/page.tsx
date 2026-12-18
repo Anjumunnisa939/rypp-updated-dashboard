@@ -21,11 +21,11 @@ export default function Home() {
         <div className="hero-enter"><Hero /></div>
         <Reveal><ChooseRide /></Reveal>
         <Reveal delay={70}><RentSmart /></Reveal>
-        <div className="bg-gradient-to-b from-rose-50/70 via-white to-white pt-14 lg:pt-16">
+        <div className="bg-surface pt-14 lg:pt-16">
           <Reveal><PopularVehicles /></Reveal>
         </div>
         <Reveal><WhyRypp /></Reveal>
-        <div className="bg-gradient-to-b from-white via-orange-50/40 to-rose-50/50 py-12 lg:py-16"><Reveal><Destinations /></Reveal></div>
+        <div className="bg-surface py-12 lg:py-16"><Reveal><Destinations /></Reveal></div>
         <Reveal><HowItWorks /></Reveal>
         <Reveal className="reveal-stagger">
           <section className="grid md:grid-cols-2 md:items-stretch" aria-label="Testimonials and vision">

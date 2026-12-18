@@ -27,4 +27,5 @@ Creative Commons / public-domain licences. Attribution (and share-alike where th
 | v-himalayan.jpg | [Royal Enfield Himalayan DB2K5442.jpg](https://commons.wikimedia.org/wiki/File%3ARoyal_Enfield_Himalayan_DB2K5442.jpg) | Ashley Pomeroy | CC0 |
 | v-jupiter.jpg | [TVS Jupiter Scooter.jpg](https://commons.wikimedia.org/wiki/File%3ATVS_Jupiter_Scooter.jpg) | SnapMeUp | CC BY 4.0 |
 | v-thar.jpg | [Mahindra Thar Photoshoot at Perupalem Beach (West Godavari District, AP, India) Djdavid.jpg](https://commons.wikimedia.org/wiki/File%3AMahindra_Thar_Photoshoot_at_Perupalem_Beach_(West_Godavari_District%2C_AP%2C_India)_Djdavid.jpg) | DjDavid1998 | CC BY-SA 4.0 |
+| step-choose.jpg, step-date-location.jpg, step-book-pay.jpg, step-ride.jpg | "How It Works" step illustrations | AI-generated for RYPP | Project asset |
 | v-xuv.jpg | [2023 Mahindra XUV700 AX7L front.jpg](https://commons.wikimedia.org/wiki/File%3A2023_Mahindra_XUV700_AX7L_front.jpg) | LuvsMG481 | CC BY-SA 4.0 |

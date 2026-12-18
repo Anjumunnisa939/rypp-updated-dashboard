@@ -40,7 +40,7 @@ export function SectionHeading({
   return (
     <div>
       <h2 className="page-typewriter text-[22px] font-bold leading-tight tracking-tight text-ink sm:text-[28px] lg:text-[34px]">{title}</h2>
-      {underline && <span className="mt-2 block h-0.5 w-9 bg-brand" />}
+      {underline && <span className="mt-2 block h-0.5 w-9 rounded-full bg-accent" />}
       {subtitle && <p className={`text-[13px] text-muted sm:text-sm ${underline ? "mt-2" : "mt-1.5"}`}>{subtitle}</p>}
     </div>
   );
@@ -48,7 +48,7 @@ export function SectionHeading({
 
 export function ViewAll({ href }: { href: string }) {
   return (
-    <Link href={href} className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline">
+    <Link href={href} className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-accent underline-offset-4 hover:underline">
       View All <ArrowRight className="size-4" aria-hidden />
     </Link>
   );
