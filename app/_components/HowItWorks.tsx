@@ -4,7 +4,7 @@ import { Container } from "./ui";
 
 // literal class names so Tailwind can see them; white-on-badge colours all pass 4.5:1
 const tones = [
-  { bar: "bg-blue-600", badge: "bg-blue-600", label: "text-blue-700 dark:text-blue-300" },
+  { bar: "bg-brand", badge: "bg-brand", label: "text-red-700" },
   { bar: "bg-violet-600", badge: "bg-violet-600", label: "text-violet-700 dark:text-violet-300" },
   { bar: "bg-amber-500", badge: "bg-amber-700", label: "text-amber-700 dark:text-amber-300" },
   { bar: "bg-emerald-600", badge: "bg-emerald-700", label: "text-emerald-700 dark:text-emerald-300" },

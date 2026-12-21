@@ -11,7 +11,7 @@
   --surface-warm: #fffaf5;
   --surface-cool: #f2f6ff;
   --surface: #f5f7fa;
-  --accent: #2563eb;
+  --accent: #e4202c;
   --header-h: 68px;
 }
 
@@ -295,7 +295,7 @@ textarea {
   --background: #0b0f14;
   --foreground: #e9edf2;
   --surface: #0f151d;
-  --accent: #6ea8ff;
+  --accent: #ff6b73;
   color-scheme: dark;
 }
 
@@ -372,7 +372,6 @@ textarea {
   :where(.dark) .bg-sky-50\/50 {
     background-color: rgb(14 165 233 / 0.12);
   }
-
   :where(.dark) .text-red-600,
   :where(.dark) .text-red-700 {
     color: #fca5a5;

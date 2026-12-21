@@ -312,7 +312,7 @@ export function Header() {
 
   return (
     <header
-      className={`sticky top-0 z-50 border-b transition-[background-color,box-shadow,border-color] duration-300 ${
+      className={`sticky top-0 z-50 mx-2 mt-2 overflow-hidden rounded-xl border transition-[background-color,box-shadow,border-color] duration-300 sm:mx-3 ${
         compact
           ? "border-transparent bg-white/90 shadow-[0_10px_30px_-24px_rgba(11,17,25,0.45)] backdrop-blur-xl"
           : "border-line bg-white"
@@ -332,7 +332,7 @@ export function Header() {
       />
 
       <div
-        className={`mx-auto flex w-full max-w-[1328px] items-center gap-2 px-4 transition-[height] duration-300 ease-out min-[380px]:px-5 sm:gap-3 sm:px-6 lg:gap-4 xl:gap-6 xl:px-10 ${
+        className={`mx-auto flex w-full max-w-[1328px] items-center gap-2 px-5 transition-[height] duration-300 ease-out min-[380px]:px-6 sm:gap-3 sm:px-7 lg:gap-4 xl:gap-6 xl:px-10 ${
           compact ? "h-[62px] sm:h-[66px] lg:h-[72px]" : "h-[68px] sm:h-[76px] lg:h-[84px]"
         }`}
       >
@@ -391,7 +391,7 @@ export function Header() {
             className="relative inline-flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full text-ink transition hover:bg-accent/[0.08] hover:text-accent"
           >
             <Sun
-              className={`absolute size-[18px] transition duration-300 ${
+              className={`absolute size-[18px] text-accent transition duration-300 ${
                 isDark ? "rotate-0 scale-100 opacity-100" : "-rotate-90 scale-50 opacity-0"
               }`}
               aria-hidden
