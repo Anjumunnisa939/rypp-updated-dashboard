@@ -60,9 +60,11 @@ function ScooterIcon({ className = "size-4" }: { className?: string }) {
 export function VehiclesPageContent({
   initialSearch = "",
   initialCategory = "all",
+  initialFuel,
 }: {
   initialSearch?: string;
   initialCategory?: VehicleCategory;
+  initialFuel?: FuelType;
 }) {
   const { city } = useLocation();
 
@@ -75,7 +77,7 @@ export function VehiclesPageContent({
   const [searchQuery, setSearchQuery] = useState(initialSearch);
   const [selectedCategory, setSelectedCategory] = useState<VehicleCategory>(initialCategory);
   const [maxPrice, setMaxPrice] = useState<number>(10000);
-  const [selectedFuel, setSelectedFuel] = useState<FuelType[]>([]);
+  const [selectedFuel, setSelectedFuel] = useState<FuelType[]>(initialFuel ? [initialFuel] : []);
   const [selectedTransmission, setSelectedTransmission] = useState<TransmissionType[]>([]);
   const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
   const [brandSearch, setBrandSearch] = useState("");

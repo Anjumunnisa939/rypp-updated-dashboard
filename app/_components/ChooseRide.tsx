@@ -2,45 +2,38 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { categories } from "../_lib/data";
-import { Container, SectionHeading } from "./ui";
+import { Container } from "./ui";
 
 export function ChooseRide() {
   return (
-    <section className="bg-white py-12 sm:py-14 lg:py-16" aria-labelledby="choose-ride">
+    <section className="bg-white pb-8 pt-10 sm:pt-12" aria-labelledby="choose-ride">
       <Container>
-        <div id="choose-ride">
-          <SectionHeading
-            title="Choose Your Ride"
-            underline
-            subtitle="From city commutes to weekend getaways — find the perfect vehicle for your journey."
-          />
+        <div className="mb-5 flex items-end justify-between">
+          <h2 id="choose-ride" className="flex items-center gap-2 text-[22px] font-bold tracking-tight text-ink sm:text-[26px]">
+            <span className="h-6 w-1 rounded-full bg-brand" aria-hidden />
+            Choose Your Ride
+          </h2>
+          <Link href="/explore" className="text-sm font-semibold text-brand hover:underline">
+            Explore All →
+          </Link>
         </div>
-        <ul className="reveal-stagger mt-7 grid gap-4 sm:gap-5 md:grid-cols-3">
+        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {categories.map((c) => (
             <li key={c.name}>
               <Link
-                href="/vehicles"
-                className="group relative block h-[200px] overflow-hidden rounded-2xl border border-line bg-ink shadow-[0_10px_28px_-20px_rgba(11,17,25,0.45)] transition-shadow duration-300 hover:shadow-[0_18px_36px_-22px_rgba(11,17,25,0.5)] min-[480px]:h-[240px] md:h-[230px] lg:h-[296px]"
+                href={c.href}
+                className="group flex items-center gap-3 rounded-[22px] border border-[#f3d5d8] bg-[#fff7f7] px-3 py-3 shadow-[0_10px_24px_-20px_rgba(228,32,44,0.45)] transition hover:-translate-y-0.5 hover:shadow-[0_16px_28px_-18px_rgba(228,32,44,0.4)] dark:border-white/12 dark:bg-[#161616]"
               >
-                <Image
-                  src={c.image}
-                  alt=""
-                  fill
-                  sizes="(min-width: 768px) 33vw, 100vw"
-                  style={{ objectPosition: c.focus }}
-                  className="object-cover transition duration-500 group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
-                <div className="absolute inset-x-0 bottom-0 flex items-end justify-between p-5">
-                  <div>
-                    <h3 className="text-xl font-bold text-white sm:text-2xl">{c.name}</h3>
-                    <p className="mt-0.5 text-[13px] text-white/85">{c.tagline}</p>
-                  </div>
-                  <span className="grid size-10 place-items-center rounded-lg bg-white text-ink transition duration-300 group-hover:translate-x-1">
-                    <ArrowRight className="size-[18px]" aria-hidden />
-                    <span className="sr-only">Browse {c.name}</span>
-                  </span>
-                </div>
+                <span className="relative h-[78px] w-[108px] shrink-0 overflow-hidden rounded-2xl bg-white">
+                  <Image src={c.image} alt="" fill sizes="108px" className="object-cover object-center" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[18px] font-bold text-ink dark:text-white">{c.name}</span>
+                  <span className="mt-0.5 block text-[12px] text-muted dark:text-white/70">{c.tagline}</span>
+                </span>
+                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand text-white transition group-hover:translate-x-0.5">
+                  <ArrowRight className="size-4" aria-hidden />
+                </span>
               </Link>
             </li>
           ))}

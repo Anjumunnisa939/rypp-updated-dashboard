@@ -292,6 +292,11 @@ export function AuthModal() {
     setErrorMsg(null);
   };
 
+  const authInputClass =
+    "w-full rounded-xl border border-line bg-white py-2.5 pl-10 pr-4 text-xs font-medium text-ink transition placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30 [&:not(:placeholder-shown)]:border-brand";
+  const authPasswordClass =
+    "w-full rounded-xl border border-line bg-white py-2.5 pl-10 pr-10 text-xs font-medium text-ink transition placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30 [&:not(:placeholder-shown)]:border-brand";
+
   const switchMode = (mode: AuthModalMode) => {
     setAuthModalMode(mode);
     setErrorMsg(null);
@@ -373,7 +378,7 @@ export function AuthModal() {
               onClick={() => switchMode("login")}
               className={`rounded-lg py-2 transition ${
                 authModalMode === "login"
-                  ? "bg-white text-ink shadow-sm font-bold"
+                  ? "bg-brand text-white shadow-sm font-bold"
                   : "text-muted hover:text-ink"
               }`}
             >
@@ -384,7 +389,7 @@ export function AuthModal() {
               onClick={() => switchMode("register")}
               className={`rounded-lg py-2 transition ${
                 authModalMode === "register"
-                  ? "bg-white text-ink shadow-sm font-bold"
+                  ? "bg-brand text-white shadow-sm font-bold"
                   : "text-muted hover:text-ink"
               }`}
             >
@@ -395,7 +400,7 @@ export function AuthModal() {
               onClick={() => switchMode("otp")}
               className={`rounded-lg py-2 transition ${
                 authModalMode === "otp"
-                  ? "bg-white text-ink shadow-sm font-bold"
+                  ? "bg-brand text-white shadow-sm font-bold"
                   : "text-muted hover:text-ink"
               }`}
             >
@@ -441,7 +446,7 @@ export function AuthModal() {
                     placeholder="e.g. Rahul Sharma"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className="w-full rounded-xl border border-line bg-white py-2.5 pl-10 pr-4 text-xs font-medium text-ink transition focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+                    className={authInputClass}
                   />
                 </div>
               </div>
@@ -458,7 +463,7 @@ export function AuthModal() {
                     placeholder="name@gmail.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full rounded-xl border border-line bg-white py-2.5 pl-10 pr-4 text-xs font-medium text-ink transition focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+                    className={authInputClass}
                   />
                 </div>
                 <p className="mt-1 text-[11px] text-muted">
@@ -477,7 +482,7 @@ export function AuthModal() {
                     placeholder="+91 98765 43210"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    className="w-full rounded-xl border border-line bg-white py-2.5 pl-10 pr-4 text-xs font-medium text-ink transition focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+                    className={authInputClass}
                   />
                 </div>
               </div>
@@ -494,7 +499,7 @@ export function AuthModal() {
                     placeholder="••••••••"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full rounded-xl border border-line bg-white py-2.5 pl-10 pr-10 text-xs font-medium text-ink transition focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+                    className={authPasswordClass}
                   />
                   <button
                     type="button"
@@ -524,7 +529,7 @@ export function AuthModal() {
                     placeholder="name@example.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full rounded-xl border border-line bg-white py-2.5 pl-10 pr-4 text-xs font-medium text-ink transition focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+                    className={authInputClass}
                   />
                 </div>
               </div>
@@ -550,7 +555,7 @@ export function AuthModal() {
                     placeholder="••••••••"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full rounded-xl border border-line bg-white py-2.5 pl-10 pr-10 text-xs font-medium text-ink transition focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+                    className={authPasswordClass}
                   />
                   <button
                     type="button"
@@ -581,7 +586,7 @@ export function AuthModal() {
                     placeholder="+91 98765 43210"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    className="w-full rounded-xl border border-line bg-white py-2.5 pl-10 pr-4 text-xs font-medium text-ink transition focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand disabled:bg-line/30 disabled:text-muted"
+                    className={`${authInputClass} disabled:bg-line/30 disabled:text-muted`}
                   />
                 </div>
                 {otpSent && (
@@ -627,7 +632,7 @@ export function AuthModal() {
                       placeholder="• • • • • •"
                       value={otp}
                       onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
-                      className="w-full rounded-xl border border-line bg-white py-3 pl-10 pr-4 text-base font-mono font-bold tracking-[0.4em] text-center text-ink transition focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                      className="w-full rounded-xl border border-line bg-white py-3 pl-10 pr-4 text-base font-mono font-bold tracking-[0.4em] text-center text-ink transition focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30 [&:not(:placeholder-shown)]:border-brand"
                     />
                   </div>
                   <p className="mt-1.5 text-[11px] text-muted">
@@ -787,7 +792,7 @@ export function AuthModal() {
                     placeholder="name@example.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full rounded-xl border border-line bg-white py-2.5 pl-10 pr-4 text-xs font-medium text-ink transition focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand disabled:bg-line/30 disabled:text-muted"
+                    className={`${authInputClass} disabled:bg-line/30 disabled:text-muted`}
                   />
                 </div>
               </div>
@@ -822,7 +827,7 @@ export function AuthModal() {
                       placeholder="• • • • • •"
                       value={otp}
                       onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
-                      className="w-full rounded-xl border border-line bg-white py-3 pl-10 pr-4 text-base font-mono font-bold tracking-[0.4em] text-center text-ink transition focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                      className="w-full rounded-xl border border-line bg-white py-3 pl-10 pr-4 text-base font-mono font-bold tracking-[0.4em] text-center text-ink transition focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30 [&:not(:placeholder-shown)]:border-brand"
                     />
                   </div>
                   <p className="mt-1.5 text-[11px] text-muted">
@@ -846,7 +851,7 @@ export function AuthModal() {
                         placeholder="At least 8 characters"
                         value={newPassword}
                         onChange={(e) => setNewPassword(e.target.value)}
-                        className="w-full rounded-xl border border-line bg-white py-2.5 pl-10 pr-10 text-xs font-medium text-ink transition focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+                        className={authPasswordClass}
                       />
                       <button
                         type="button"
@@ -871,7 +876,7 @@ export function AuthModal() {
                         placeholder="Re-enter new password"
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
-                        className="w-full rounded-xl border border-line bg-white py-2.5 pl-10 pr-4 text-xs font-medium text-ink transition focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+                        className={authInputClass}
                       />
                     </div>
                   </div>
@@ -884,7 +889,7 @@ export function AuthModal() {
           <button
             type="submit"
             disabled={loading}
-            className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-brand py-3 text-xs font-semibold text-white shadow-[0_8px_20px_-8px_rgba(228,32,44,0.7)] transition hover:bg-brand-dark disabled:opacity-70"
+            className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-brand py-3.5 text-sm font-semibold text-white shadow-[0_8px_20px_-8px_rgba(228,32,44,0.7)] transition hover:bg-brand-dark disabled:opacity-70"
           >
             {loading ? (
               <>

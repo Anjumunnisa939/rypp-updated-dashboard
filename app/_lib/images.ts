@@ -2,7 +2,8 @@
 // Photos live in /public/images/photos (credits in CREDITS.md there); hero1.png is supplied by the client.
 // To use real photography, drop a file into /public/images and change the path.
 export const images = {
-  hero: "/images/photos/hero1.png",
+  hero: "/images/photos/hero2.png",
+  heroSlides: ["/images/photos/hero2.png", "/images/photos/hero3.png", "/images/photos/hero1.png"],
   bannerSunset: "/images/photos/banner-sunset.jpg",
   vision: "/images/photos/vision.jpg",
   cta: "/images/photos/cta.jpg",

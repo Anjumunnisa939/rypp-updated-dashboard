@@ -28,9 +28,10 @@ export const vehicles: Vehicle[] = [
 ];
 
 export const categories = [
-  { name: "Bikes", tagline: "For every adventure", image: images.categories.bikes, focus: "50% 82%" },
-  { name: "Scooters", tagline: "Simple. Smart. Reliable.", image: images.categories.scooters, focus: "50% 55%" },
-  { name: "Cars", tagline: "For every journey", image: images.categories.cars, focus: "50% 75%" },
+  { name: "Bike", tagline: "Feel the Freedom", image: "/images/photos/v-classic.jpg", href: "/vehicles?type=bike" },
+  { name: "Car", tagline: "Travel in Comfort", image: "/images/photos/v-creta.jpg", href: "/vehicles?type=car" },
+  { name: "Scooter", tagline: "Ride Smart", image: "/images/photos/v-activa.jpg", href: "/vehicles?type=scooter" },
+  { name: "EV", tagline: "Go Green", image: "/images/photos/v-jupiter.jpg", href: "/vehicles?fuel=Electric" },
 ];
 
 export const destinations = [
@@ -86,9 +87,25 @@ export const stats = [
 
 export const navLinks = [
   { label: "Home", href: "/" },
-  { label: "Vehicles", href: "/vehicles" },
+  { label: "Explore", href: "/explore" },
   { label: "How It Works", href: "/#how-it-works" },
   { label: "About", href: "/about" },
-  { label: "Career", href: "/#contact" },
   { label: "Contact", href: "/#contact" },
 ];
+
+export const faqs = [
+  {
+    q: "How can I book a bike on RYPP?",
+    a: "Choose your city, pick a vehicle, select pickup date and time, then confirm with secure payment. You can also book from the vehicles page.",
+  },
+  {
+    q: "Is booking refundable?",
+    a: "Yes. Cancellations made before the pickup window are eligible for a refund as per the booking policy shown at checkout.",
+  },
+  {
+    q: "What documents are required?",
+    a: "A valid driving licence and a government photo ID are required at pickup. Extra documents may apply for self-drive cars.",
+  },
+];
+
+export const STORY_VIDEO_ID = "YuzClM_OAO0";

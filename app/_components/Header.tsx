@@ -18,6 +18,7 @@ import {
   Sun,
   User,
   UserPlus,
+  Wallet,
   X,
 } from "lucide-react";
 import { navLinks } from "../_lib/data";
@@ -190,7 +191,7 @@ export function Header() {
   const compact = scrolled && !menuOpen && !searchOpen;
 
   const { user, isAuthenticated, isLoading: authLoading, logout, openAuthModal } = useAuth();
-  const { city, isLoading: isLocating, error: locationError, detectLocation, setCity, availableCities } = useLocation();
+  const { city, stateName, isLoading: isLocating, error: locationError, detectLocation, setCity, availableCities } = useLocation();
 
   const filteredCities = availableCities.filter((c) => c.toLowerCase().includes(citySearch.toLowerCase().trim()));
   const displayName = user ? user.name?.trim() || user.email.split("@")[0] : "";
@@ -312,10 +313,10 @@ export function Header() {
 
   return (
     <header
-      className={`sticky top-0 z-50 mx-2 mt-2 overflow-hidden rounded-xl border transition-[background-color,box-shadow,border-color] duration-300 sm:mx-3 ${
+      className={`sticky top-0 z-50 border-b transition-[background-color,box-shadow,border-color] duration-300 ${
         compact
-          ? "border-transparent bg-white/90 shadow-[0_10px_30px_-24px_rgba(11,17,25,0.45)] backdrop-blur-xl"
-          : "border-line bg-white"
+          ? "border-transparent bg-white/90 shadow-[0_10px_30px_-24px_rgba(11,17,25,0.45)] backdrop-blur-xl dark:bg-black/90"
+          : "border-line bg-white dark:border-white/10 dark:bg-black"
       }`}
     >
       <a
@@ -336,7 +337,61 @@ export function Header() {
           compact ? "h-[62px] sm:h-[66px] lg:h-[72px]" : "h-[68px] sm:h-[76px] lg:h-[84px]"
         }`}
       >
-        <Logo compact={compact} />
+        <Logo compact={compact} light={isDark} />
+
+        <div className="relative hidden md:block" ref={locationRef}>
+          <button
+            type="button"
+            onClick={() => {
+              setLocationOpen((v) => !v);
+              setAccountOpen(false);
+              setSearchOpen(false);
+            }}
+            aria-expanded={locationOpen}
+            aria-haspopup="dialog"
+            className={`flex h-10 items-center gap-1.5 rounded-full px-2 text-[13px] font-semibold text-ink transition ${
+              locationOpen ? "bg-accent/10" : "hover:bg-accent/[0.08]"
+            }`}
+          >
+            {isLocating ? (
+              <Loader2 className="size-4 animate-spin text-accent" />
+            ) : (
+              <MapPin className="size-4 text-accent" aria-hidden />
+            )}
+            <span className="sr-only">Rental city: </span>
+            <span className="max-w-[160px] truncate">
+              {city}
+              {stateName ? `, ${stateName}` : ""}
+            </span>
+            <ChevronDown
+              className={`size-3.5 text-muted transition-transform duration-200 ${locationOpen ? "rotate-180" : ""}`}
+              aria-hidden
+            />
+          </button>
+
+          {locationOpen && (
+            <div
+              role="dialog"
+              aria-label="Choose rental city"
+              className="header-drop absolute left-0 top-full z-50 mt-3 w-[min(22rem,calc(100vw-2.5rem))] rounded-2xl border border-line bg-white p-4 shadow-[0_24px_48px_-28px_rgba(11,17,25,0.5)]"
+            >
+              <div className="mb-3">
+                <p className="text-sm font-semibold text-ink">Where are you riding?</p>
+                <p className="text-[12px] text-muted">Showing the fleet for {city}</p>
+              </div>
+              <CityPicker
+                city={city}
+                cities={filteredCities}
+                search={citySearch}
+                onSearch={setCitySearch}
+                onSelect={selectCity}
+                onDetect={detectCity}
+                isLocating={isLocating}
+                error={locationError}
+              />
+            </div>
+          )}
+        </div>
 
         <nav aria-label="Primary" className="ml-2 hidden items-center lg:flex xl:ml-6">
           {navLinks.map((l) => {
@@ -346,13 +401,12 @@ export function Header() {
                 key={l.label}
                 href={l.href}
                 aria-current={active ? "page" : undefined}
-                className={`relative whitespace-nowrap rounded-full px-2 py-2 text-[13.5px] transition-colors duration-200 xl:px-3.5 ${
-                  active
-                    ? "bg-accent/10 font-semibold text-accent"
-                    : "font-medium text-ink/65 hover:bg-accent/[0.08] hover:text-accent"
+                className={`relative whitespace-nowrap px-2 py-2 text-[13.5px] transition-colors duration-200 xl:px-3.5 ${
+                  active ? "font-semibold text-accent" : "font-medium text-ink/80 hover:text-brand dark:text-white/85 dark:hover:text-brand"
                 }`}
               >
                 {l.label}
+                {active && <span className="absolute inset-x-3 -bottom-0.5 h-0.5 rounded-full bg-accent" aria-hidden />}
               </Link>
             );
           })}
@@ -365,22 +419,9 @@ export function Header() {
             onClick={() => (searchOpen ? setSearchOpen(false) : openSearch())}
             aria-expanded={searchOpen}
             aria-controls="header-search"
-            className={`group inline-flex size-10 items-center justify-center gap-2 rounded-full transition xl:w-auto xl:border xl:pl-3.5 xl:pr-2 ${
-              searchOpen
-                ? "bg-ink text-white xl:border-ink"
-                : "text-ink hover:bg-accent/[0.08] hover:text-accent xl:border-line"
-            }`}
+            className="sr-only"
           >
-            <Search className="size-[18px] xl:size-4" aria-hidden />
-            <span className="sr-only xl:not-sr-only xl:text-[13px] xl:font-medium xl:text-current">Search</span>
-            <kbd
-              className={`hidden rounded-md border px-1.5 py-0.5 font-sans text-[11px] xl:inline ${
-                searchOpen ? "border-white/30 text-white/80" : "border-line text-muted"
-              }`}
-              aria-hidden
-            >
-              /
-            </kbd>
+            Search
           </button>
 
           <button
@@ -388,7 +429,7 @@ export function Header() {
             onClick={() => applyTheme(!isDark)}
             aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
             title={isDark ? "Light mode" : "Dark mode"}
-            className="relative inline-flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full text-ink transition hover:bg-accent/[0.08] hover:text-accent"
+            className="relative hidden size-10 shrink-0 items-center justify-center overflow-hidden rounded-full text-ink transition hover:bg-accent/[0.08] hover:text-accent lg:inline-flex"
           >
             <Sun
               className={`absolute size-[18px] text-accent transition duration-300 ${
@@ -404,55 +445,14 @@ export function Header() {
             />
           </button>
 
-          <div className="relative hidden md:block" ref={locationRef}>
-            <button
-              type="button"
-              onClick={() => {
-                setLocationOpen((v) => !v);
-                setAccountOpen(false);
-                setSearchOpen(false);
-              }}
-              aria-expanded={locationOpen}
-              aria-haspopup="dialog"
-              className={`flex h-10 items-center gap-1.5 rounded-full border px-3 text-[13px] font-semibold text-ink transition ${
-                locationOpen ? "border-ink" : "border-line hover:border-ink/25"
-              }`}
-            >
-              {isLocating ? (
-                <Loader2 className="size-4 animate-spin text-accent" />
-              ) : (
-                <MapPin className="size-4 text-accent" aria-hidden />
-              )}
-              <span className="sr-only">Rental city: </span>
-              <span className="max-w-[92px] truncate lg:max-w-[76px] xl:max-w-[120px]">{city}</span>
-              <ChevronDown
-                className={`size-3.5 text-muted transition-transform duration-200 ${locationOpen ? "rotate-180" : ""}`}
-                aria-hidden
-              />
-            </button>
-
-            {locationOpen && (
-              <div
-                role="dialog"
-                aria-label="Choose rental city"
-                className="header-drop absolute right-0 top-full z-50 mt-3 w-[min(22rem,calc(100vw-2.5rem))] rounded-2xl border border-line bg-white p-4 shadow-[0_24px_48px_-28px_rgba(11,17,25,0.5)]"
-              >
-                <div className="mb-3">
-                  <p className="text-sm font-semibold text-ink">Where are you riding?</p>
-                  <p className="text-[12px] text-muted">Showing the fleet for {city}</p>
-                </div>
-                <CityPicker
-                  city={city}
-                  cities={filteredCities}
-                  search={citySearch}
-                  onSearch={setCitySearch}
-                  onSelect={selectCity}
-                  onDetect={detectCity}
-                  isLocating={isLocating}
-                  error={locationError}
-                />
-              </div>
-            )}
+          <div className="hidden shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-line px-3 py-1.5 md:flex">
+            <span className="grid size-8 place-items-center rounded-full bg-accent/10 text-accent">
+              <Wallet className="size-4" aria-hidden />
+            </span>
+            <span className="leading-tight">
+              <span className="block text-[10px] text-muted">Wallet Balance</span>
+              <span className="block text-[13px] font-bold text-ink">₹ 2000</span>
+            </span>
           </div>
 
           <div className="relative hidden md:block" ref={accountRef}>
@@ -543,24 +543,14 @@ export function Header() {
               <button
                 type="button"
                 onClick={() => openAuthModal("login")}
-                aria-label="Sign in"
-                className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-line px-3 text-[13px] font-semibold text-ink transition hover:border-ink/25 lg:w-10 lg:px-0 xl:w-auto xl:px-4"
+                aria-label="Login or signup"
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-brand px-4 text-[13px] font-semibold text-white transition hover:bg-brand-dark"
               >
                 <User className="size-4" aria-hidden />
-                <span className="lg:hidden xl:inline">Sign in</span>
+                Login / Signup
               </button>
             )}
           </div>
-
-          <Link
-            href="/vehicles"
-            onClick={closeAll}
-            className="group inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full bg-brand px-4 text-[13px] font-semibold text-white transition duration-200 hover:bg-brand-dark active:scale-[0.98] sm:px-5"
-          >
-            <span className="min-[400px]:hidden">Book</span>
-            <span className="hidden min-[400px]:inline">Book now</span>
-            <ArrowRight className="hidden size-4 transition-transform duration-200 group-hover:translate-x-0.5 min-[360px]:block" aria-hidden />
-          </Link>
 
           <button
             type="button"
@@ -707,7 +697,7 @@ export function Header() {
                     openAuthModal("login");
                     closeAll();
                   }}
-                  className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-ink text-[13px] font-semibold text-white"
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-brand text-[13px] font-semibold text-white"
                 >
                   <User className="size-4" aria-hidden />
                   Sign in
@@ -718,7 +708,7 @@ export function Header() {
                     openAuthModal("register");
                     closeAll();
                   }}
-                  className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-line text-[13px] font-semibold text-ink"
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-brand text-[13px] font-semibold text-brand"
                 >
                   <UserPlus className="size-4" aria-hidden />
                   Create account

@@ -38,7 +38,24 @@ export const POPULAR_CITIES = [
   "Goa",
   "Chandigarh",
   "Kochi",
+  "Rishikesh",
 ];
+
+const CITY_STATES: Record<string, string> = {
+  Bengaluru: "Karnataka",
+  Mumbai: "Maharashtra",
+  "Delhi NCR": "Delhi",
+  Hyderabad: "Telangana",
+  Chennai: "Tamil Nadu",
+  Pune: "Maharashtra",
+  Kolkata: "West Bengal",
+  Ahmedabad: "Gujarat",
+  Jaipur: "Rajasthan",
+  Goa: "Goa",
+  Chandigarh: "Chandigarh",
+  Kochi: "Kerala",
+  Rishikesh: "Uttarakhand",
+};
 
 const STORAGE_KEY_CITY = "rypp_user_city";
 const STORAGE_KEY_STATE = "rypp_user_state";
@@ -57,10 +74,11 @@ export function LocationProvider({ children }: { children: ReactNode }) {
     const trimmed = newCity.trim();
     if (!trimmed) return;
     setCityState(trimmed);
-    if (newState) setStateName(newState);
+    const resolvedState = newState || CITY_STATES[trimmed];
+    if (resolvedState) setStateName(resolvedState);
     try {
       localStorage.setItem(STORAGE_KEY_CITY, trimmed);
-      if (newState) localStorage.setItem(STORAGE_KEY_STATE, newState);
+      if (resolvedState) localStorage.setItem(STORAGE_KEY_STATE, resolvedState);
     } catch {
       // ignore
     }

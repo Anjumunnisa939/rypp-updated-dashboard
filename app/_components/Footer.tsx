@@ -10,10 +10,9 @@ import { useLocation } from "../_context/LocationContext";
 
 const quick = [
   { label: "Home", href: "/" },
-  { label: "Vehicles", href: "/#vehicles" },
-  { label: "How It Works", href: "/#how-it-works" },
+  { label: "Explore", href: "/explore" },
+  { label: "Vehicles", href: "/vehicles" },
   { label: "About", href: "/about" },
-  { label: "Career", href: "/#contact" },
   { label: "Contact", href: "/#contact" },
 ];
 const support = ["Help Center", "Booking Guide", "Cancellation Policy", "Terms & Conditions", "Privacy Policy"];
@@ -26,7 +25,7 @@ const socials = [
 ];
 
 const colTitle = "text-[11px] font-semibold uppercase tracking-[0.16em] text-white/50";
-const link = "group/link inline-flex items-center gap-1.5 text-[13px] text-white/75 transition-colors hover:text-white";
+const link = "group/link inline-flex items-center gap-1.5 text-[13px] text-white/75 transition-colors hover:text-brand";
 
 export function Footer() {
   const [done, setDone] = useState(false);
@@ -65,7 +64,7 @@ export function Footer() {
             </Link>
             <a
               href="tel:+919876543210"
-              className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-white/20 px-6 text-sm font-semibold text-white transition hover:border-white/50 hover:bg-white/[0.06]"
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-white/20 px-6 text-sm font-semibold text-white transition hover:border-brand hover:bg-brand/10 hover:text-brand"
             >
               <Phone className="size-4" aria-hidden />
               Call support
@@ -97,7 +96,7 @@ export function Footer() {
                   <Link
                     href="#contact"
                     aria-label={label}
-                    className="grid size-10 place-items-center rounded-xl border border-white/15 text-white/80 transition duration-300 hover:-translate-y-0.5 hover:border-white hover:bg-[#fff] hover:text-[#0b1119]"
+                    className="grid size-10 place-items-center rounded-xl border border-white/15 text-white/80 transition duration-300 hover:-translate-y-0.5 hover:border-brand hover:bg-brand hover:text-white"
                   >
                     <Icon className="size-3.5" />
                   </Link>
@@ -112,7 +111,7 @@ export function Footer() {
               {quick.map((l) => (
                 <li key={l.label}>
                   <Link href={l.href} className={link}>
-                    <span className="h-px w-0 bg-blue-300 transition-all duration-300 group-hover/link:w-3" aria-hidden />
+                    <span className="h-px w-0 bg-brand transition-all duration-300 group-hover/link:w-3" aria-hidden />
                     {l.label}
                   </Link>
                 </li>
@@ -126,7 +125,7 @@ export function Footer() {
               {support.map((l) => (
                 <li key={l}>
                   <Link href="#contact" className={link}>
-                    <span className="h-px w-0 bg-blue-300 transition-all duration-300 group-hover/link:w-3" aria-hidden />
+                    <span className="h-px w-0 bg-brand transition-all duration-300 group-hover/link:w-3" aria-hidden />
                     {l}
                   </Link>
                 </li>
@@ -138,7 +137,7 @@ export function Footer() {
             <h3 className={colTitle}>Contact</h3>
             <ul className="mt-4 space-y-2">
               <li>
-                <a href="tel:+919876543210" className="group flex items-center gap-3 rounded-xl p-1.5 -m-1.5 text-[13px] text-white/80 transition hover:bg-white/[0.05] hover:text-white">
+                <a href="tel:+919876543210" className="group flex items-center gap-3 rounded-xl p-1.5 -m-1.5 text-[13px] text-white/80 transition hover:bg-white/[0.05] hover:text-brand">
                   <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-white/[0.06] text-blue-300">
                     <Phone className="size-3.5" aria-hidden />
                   </span>
@@ -146,7 +145,7 @@ export function Footer() {
                 </a>
               </li>
               <li>
-                <a href="mailto:hello@rypp.in" className="group flex items-center gap-3 rounded-xl p-1.5 -m-1.5 text-[13px] text-white/80 transition hover:bg-white/[0.05] hover:text-white">
+                <a href="mailto:hello@rypp.in" className="group flex items-center gap-3 rounded-xl p-1.5 -m-1.5 text-[13px] text-white/80 transition hover:bg-white/[0.05] hover:text-brand">
                   <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-white/[0.06] text-blue-300">
                     <Mail className="size-3.5" aria-hidden />
                   </span>
@@ -167,7 +166,7 @@ export function Footer() {
             <p className="mt-4 text-[13px] text-white/75">Offers and new cities, straight to your inbox.</p>
             <form
               onSubmit={subscribe}
-              className="mt-3 flex max-w-md items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] p-1.5 transition-colors focus-within:border-white/35 lg:max-w-none"
+              className="mt-3 flex max-w-md items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] p-1.5 transition-colors focus-within:border-brand lg:max-w-none"
             >
               <label htmlFor="newsletter" className="sr-only">Email address</label>
               <input
@@ -180,7 +179,7 @@ export function Footer() {
               <button
                 type="submit"
                 aria-label="Subscribe"
-                className="grid size-10 shrink-0 place-items-center rounded-lg bg-[#fff] text-[#0b1119] transition hover:bg-blue-100"
+                className="grid size-10 shrink-0 place-items-center rounded-lg bg-brand text-white transition hover:bg-brand-dark"
               >
                 {done ? <Check className="size-4" aria-hidden /> : <Send className="size-4" aria-hidden />}
               </button>
@@ -206,8 +205,8 @@ export function Footer() {
                       aria-pressed={active}
                       className={`rounded-full border px-3 py-1.5 text-[12px] font-medium transition ${
                         active
-                          ? "border-white bg-[#fff] text-[#0b1119]"
-                          : "border-white/15 text-white/70 hover:border-white/40 hover:text-white"
+                          ? "border-brand bg-brand text-white"
+                          : "border-white/15 text-white/70 hover:border-brand hover:text-brand"
                       }`}
                     >
                       {c}
@@ -222,14 +221,14 @@ export function Footer() {
         <div className="relative z-10 flex flex-col items-center justify-between gap-3 border-t border-white/10 py-5 text-center text-[12px] text-white/60 sm:flex-row sm:text-left">
           <p>&copy; 2026 RYPP. All Rights Reserved.</p>
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 sm:justify-end">
-            <Link href="/api-tester" className="font-medium text-white/80 underline-offset-2 hover:text-white hover:underline">
+            <Link href="/api-tester" className="font-medium text-white/80 underline-offset-2 hover:text-brand hover:underline">
               API Integration Console
             </Link>
             <span className="hidden sm:inline">Ride Your Way. Explore More.</span>
             <button
               type="button"
               onClick={() => window.scrollTo({ top: 0 })}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 font-medium text-white/80 transition hover:border-white/40 hover:text-white"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 font-medium text-white/80 transition hover:border-brand hover:text-brand"
             >
               <ArrowUp className="size-3.5" aria-hidden />
               Back to top

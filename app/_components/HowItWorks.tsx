@@ -12,7 +12,7 @@ const tones = [
 
 export function HowItWorks() {
   return (
-    <section id="how-it-works" className="pb-14 lg:pb-16" aria-labelledby="how-heading">
+    <section id="how-it-works" className="bg-white py-10 dark:bg-black lg:py-14" aria-labelledby="how-heading">
       <Container>
         <h2 id="how-heading" className="page-typewriter text-[22px] font-bold tracking-tight text-ink sm:text-[28px] lg:text-[34px]">
           How It Works

@@ -1,67 +1,39 @@
-"use client";
-
 import Image from "next/image";
-import { useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Star } from "lucide-react";
 import { testimonials } from "../_lib/data";
+import { Container } from "./ui";
 
 export function Testimonials() {
-  const [i, setI] = useState(0);
-  const t = testimonials[i];
-  const go = (d: number) => setI((v) => (v + d + testimonials.length) % testimonials.length);
-
   return (
-    <section className="flex h-full flex-col justify-center bg-[#141a22] px-5 py-12 text-white sm:px-10 lg:px-14 lg:py-16" aria-labelledby="rider-stories">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/60">Riders</p>
-      <h2 id="rider-stories" className="page-typewriter mt-2 text-[26px] font-bold tracking-tight sm:text-[32px]">
-        What our riders say
-      </h2>
-
-      <div className="mt-8 min-h-[180px]" aria-live="polite">
-        <figure key={t.name} className="quote-in max-w-[34rem]">
-          <blockquote className="text-[17px] font-medium leading-relaxed sm:text-[20px] sm:leading-8">
-            &ldquo;{t.quote}&rdquo;
-          </blockquote>
-          <figcaption className="mt-6 flex items-center gap-3">
-            <Image src={t.avatar} alt="" width={44} height={44} unoptimized className="size-11 rounded-full object-cover" />
-            <span className="text-sm leading-tight">
-              <span className="block font-semibold">{t.name}</span>
-              <span className="text-white/55">{t.role}</span>
-            </span>
-          </figcaption>
-        </figure>
-      </div>
-
-      <div className="mt-8 flex items-center gap-2">
-        <button
-          type="button"
-          onClick={() => go(-1)}
-          aria-label="Previous testimonial"
-          className="grid size-11 place-items-center rounded-full border border-white/20 text-white transition hover:bg-white hover:text-ink"
-        >
-          <ChevronLeft className="size-5" />
-        </button>
-        <button
-          type="button"
-          onClick={() => go(1)}
-          aria-label="Next testimonial"
-          className="grid size-11 place-items-center rounded-full border border-white/20 text-white transition hover:bg-white hover:text-ink"
-        >
-          <ChevronRight className="size-5" />
-        </button>
-        <div className="ml-3 flex gap-2" role="group" aria-label="Choose testimonial">
-          {testimonials.map((x, idx) => (
-            <button
-              key={x.name}
-              type="button"
-              onClick={() => setI(idx)}
-              aria-label={`Show testimonial ${idx + 1}`}
-              aria-current={idx === i ? "true" : undefined}
-              className={`h-1.5 rounded-full transition ${idx === i ? "w-6 bg-white" : "w-1.5 bg-white/35 hover:bg-white/70"}`}
-            />
-          ))}
+    <section className="bg-white py-8 sm:py-10" aria-labelledby="rider-stories">
+      <Container>
+        <div className="flex items-end justify-between gap-4">
+          <h2 id="rider-stories" className="flex items-center gap-2 text-[24px] font-bold tracking-tight text-ink sm:text-[28px]">
+            <span className="h-6 w-1 rounded-full bg-brand" aria-hidden />
+            What Our Customers Say
+          </h2>
+          <span className="text-sm font-semibold text-brand">View All →</span>
         </div>
-      </div>
+        <ul className="mt-6 grid gap-4 md:grid-cols-3">
+          {testimonials.slice(0, 3).map((t) => (
+            <li key={t.name} className="rounded-[22px] border border-line bg-white p-5 shadow-[0_10px_24px_-20px_rgba(11,17,25,0.4)]">
+              <div className="flex items-center gap-3">
+                <Image src={t.avatar} alt="" width={44} height={44} unoptimized className="size-11 rounded-full object-cover" />
+                <div>
+                  <p className="text-[14px] font-semibold text-ink">{t.name}</p>
+                  <p className="text-[12px] text-muted">{t.role}</p>
+                </div>
+              </div>
+              <p className="mt-4 text-[13px] leading-relaxed text-ink/80">&ldquo;{t.quote}&rdquo;</p>
+              <p className="mt-3 flex gap-0.5 text-amber-400" aria-label="5 star rating">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <Star key={i} className="size-4 fill-current" aria-hidden />
+                ))}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </Container>
     </section>
   );
 }
