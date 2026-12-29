@@ -1,8 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type MouseEvent as ReactMouseEvent } from "react";
 import {
   ArrowRight,
   Check,
@@ -22,7 +23,6 @@ import {
   X,
 } from "lucide-react";
 import { navLinks } from "../_lib/data";
-import { Logo } from "./Logo";
 import { useAuth } from "../_context/AuthContext";
 import { useLocation } from "../_context/LocationContext";
 
@@ -153,7 +153,7 @@ function CityPicker({
                 onClick={() => onSelect(c)}
                 aria-pressed={selected}
                 className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-left text-[13px] transition ${
-                  selected ? "bg-ink font-semibold text-white" : "text-ink hover:bg-line/60"
+                  selected ? "bg-brand font-semibold text-white" : "text-ink hover:bg-brand/10 hover:text-brand"
                 }`}
               >
                 <span className="truncate">{c}</span>
@@ -310,6 +310,35 @@ export function Header() {
   }, [compact]);
 
   const isActive = (href: string) => pathname === href || (href !== "/" && !href.includes("#") && pathname?.startsWith(href));
+  const jumpHome = useRef(false);
+
+  function scrollHomeTop() {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }
+
+  function onLogoClick(event: ReactMouseEvent<HTMLAnchorElement>) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+    closeAll();
+    jumpHome.current = true;
+    if (pathname === "/") {
+      event.preventDefault();
+      if (window.location.hash || window.location.search) router.replace("/");
+      jumpHome.current = false;
+      scrollHomeTop();
+    }
+  }
+
+  useEffect(() => {
+    if (!jumpHome.current || pathname !== "/") return;
+    jumpHome.current = false;
+    scrollHomeTop();
+    const frame = requestAnimationFrame(scrollHomeTop);
+    const timer = window.setTimeout(scrollHomeTop, 80);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+    };
+  }, [pathname]);
 
   return (
     <header
@@ -337,7 +366,23 @@ export function Header() {
           compact ? "h-[62px] sm:h-[66px] lg:h-[72px]" : "h-[68px] sm:h-[76px] lg:h-[84px]"
         }`}
       >
-        <Logo compact={compact} light={isDark} />
+        <Link
+          href="/"
+          aria-label="RYPP home"
+          className={`relative inline-flex shrink-0 items-center overflow-hidden ${
+            compact ? "h-11 w-[51px]" : "h-[52px] w-[60px] sm:h-14 sm:w-[65px]"
+          }`}
+          onClick={onLogoClick}
+        >
+          <Image
+            src={isDark ? "/images/logo-nav-dark.png" : "/images/logo-nav.png"}
+            alt="RYPP"
+            fill
+            sizes="65px"
+            className="object-contain object-left"
+            loading="eager"
+          />
+        </Link>
 
         <div className="relative hidden md:block" ref={locationRef}>
           <button
@@ -349,8 +394,8 @@ export function Header() {
             }}
             aria-expanded={locationOpen}
             aria-haspopup="dialog"
-            className={`flex h-10 items-center gap-1.5 rounded-full px-2 text-[13px] font-semibold text-ink transition ${
-              locationOpen ? "bg-accent/10" : "hover:bg-accent/[0.08]"
+            className={`flex h-10 items-center gap-1.5 rounded-full px-2 text-[13px] font-semibold text-ink transition hover:text-brand ${
+              locationOpen ? "bg-brand/10 text-brand" : "hover:bg-brand/[0.08]"
             }`}
           >
             {isLocating ? (
@@ -402,11 +447,11 @@ export function Header() {
                 href={l.href}
                 aria-current={active ? "page" : undefined}
                 className={`relative whitespace-nowrap px-2 py-2 text-[13.5px] transition-colors duration-200 xl:px-3.5 ${
-                  active ? "font-semibold text-accent" : "font-medium text-ink/80 hover:text-brand dark:text-white/85 dark:hover:text-brand"
+                  active ? "font-semibold text-brand" : "font-medium text-ink/80 hover:text-brand dark:text-white/85 dark:hover:text-brand"
                 }`}
               >
                 {l.label}
-                {active && <span className="absolute inset-x-3 -bottom-0.5 h-0.5 rounded-full bg-accent" aria-hidden />}
+                {active && <span className="absolute inset-x-3 -bottom-0.5 h-0.5 rounded-full bg-brand" aria-hidden />}
               </Link>
             );
           })}
@@ -429,7 +474,7 @@ export function Header() {
             onClick={() => applyTheme(!isDark)}
             aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
             title={isDark ? "Light mode" : "Dark mode"}
-            className="relative hidden size-10 shrink-0 items-center justify-center overflow-hidden rounded-full text-ink transition hover:bg-accent/[0.08] hover:text-accent lg:inline-flex"
+            className="relative inline-flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full text-ink transition hover:bg-brand/[0.08] hover:text-brand"
           >
             <Sun
               className={`absolute size-[18px] text-accent transition duration-300 ${
@@ -510,7 +555,7 @@ export function Header() {
                         href="/vehicles"
                         role="menuitem"
                         onClick={closeAll}
-                        className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[13px] font-medium text-ink hover:bg-line/50"
+                        className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[13px] font-medium text-ink hover:bg-brand/10 hover:text-brand"
                       >
                         <Search className="size-4 text-muted" aria-hidden />
                         Browse vehicles
@@ -518,7 +563,7 @@ export function Header() {
                       <a
                         href={`tel:${SUPPORT_PHONE}`}
                         role="menuitem"
-                        className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[13px] font-medium text-ink hover:bg-line/50"
+                        className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[13px] font-medium text-ink hover:bg-brand/10 hover:text-brand"
                       >
                         <Phone className="size-4 text-muted" aria-hidden />
                         Call support
@@ -555,7 +600,7 @@ export function Header() {
           <button
             type="button"
             className={`inline-flex size-10 shrink-0 items-center justify-center rounded-full border transition lg:hidden ${
-              menuOpen ? "border-ink bg-ink text-white" : "border-line text-ink hover:border-accent/40 hover:text-accent"
+              menuOpen ? "border-ink bg-ink text-white" : "border-line text-ink hover:border-brand/40 hover:text-brand"
             }`}
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             aria-expanded={menuOpen}
@@ -634,7 +679,7 @@ export function Header() {
                   key={s.type}
                   href={`/vehicles?type=${s.type}`}
                   onClick={closeAll}
-                  className="rounded-full border border-line px-3 py-1.5 text-[12px] font-medium text-ink transition hover:border-ink/30 hover:bg-line/40"
+                  className="rounded-full border border-line px-3 py-1.5 text-[12px] font-medium text-ink transition hover:border-brand hover:bg-brand/10 hover:text-brand"
                 >
                   {s.label}
                 </Link>
@@ -752,6 +797,15 @@ export function Header() {
             )}
           </section>
 
+          <button
+            type="button"
+            onClick={() => applyTheme(!isDark)}
+            className="mt-3 flex w-full items-center justify-between rounded-xl px-3 py-3.5 text-left text-[15px] font-medium text-ink/80 transition-colors hover:bg-brand/10 hover:text-brand dark:text-white/85 dark:hover:text-brand lg:hidden"
+          >
+            <span>{isDark ? "Light mode" : "Dark mode"}</span>
+            {isDark ? <Sun className="size-4" aria-hidden /> : <Moon className="size-4" aria-hidden />}
+          </button>
+
           <nav aria-label="Mobile" className="mt-4">
             <ul className="grid gap-0.5 sm:grid-cols-2 sm:gap-x-4">
               {navLinks.map((l, index) => {
@@ -767,12 +821,12 @@ export function Header() {
                       onClick={closeAll}
                       aria-current={active ? "page" : undefined}
                       className={`flex items-center justify-between rounded-xl px-3 py-3.5 text-[15px] transition-colors ${
-                        active ? "bg-accent/10 font-semibold text-accent" : "font-medium text-ink/80 hover:bg-line/50"
+                        active ? "bg-brand/10 font-semibold text-brand" : "font-medium text-ink/80 hover:bg-brand/10 hover:text-brand dark:text-white/85 dark:hover:text-brand"
                       }`}
                     >
                       {l.label}
                       {active ? (
-                        <span className="size-1.5 rounded-full bg-accent" aria-hidden />
+                        <span className="size-1.5 rounded-full bg-brand" aria-hidden />
                       ) : (
                         <ArrowRight className="size-4 text-muted/70" aria-hidden />
                       )}

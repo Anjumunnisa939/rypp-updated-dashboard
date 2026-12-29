@@ -3,13 +3,21 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { ArrowRight, Bike, Calendar, ChevronLeft, ChevronRight, Clock, MapPin, Search } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { ArrowRight, Bike, Calendar, ChevronDown, ChevronLeft, ChevronRight, Clock, MapPin, Search } from "lucide-react";
 import { images } from "../_lib/images";
 import { useAuth } from "../_context/AuthContext";
 import { useLocation } from "../_context/LocationContext";
 
 const slides = images.heroSlides;
+
+const vehicleOptions = [
+  { value: "all", label: "All Vehicles" },
+  { value: "bike", label: "Bike" },
+  { value: "car", label: "Car" },
+  { value: "scooter", label: "Scooter" },
+  { value: "ev", label: "EV" },
+] as const;
 
 function wishForHour(hour: number) {
   if (hour >= 5 && hour < 12) return { text: "Good Morning", icon: "☀️" };
@@ -26,7 +34,10 @@ export function Hero() {
   const [wish, setWish] = useState(() => wishForHour(new Date().getHours()));
   const [pickupDate, setPickupDate] = useState("");
   const [pickupTime, setPickupTime] = useState("");
-  const [vehicle, setVehicle] = useState("all");
+  const [vehicle, setVehicle] = useState<(typeof vehicleOptions)[number]["value"]>("all");
+  const [vehicleOpen, setVehicleOpen] = useState(false);
+  const vehicleRef = useRef<HTMLDivElement>(null);
+  const vehicleLabel = vehicleOptions.find((option) => option.value === vehicle)?.label ?? "All Vehicles";
 
   const displayName = useMemo(() => {
     if (isAuthenticated && user) return user.name?.trim() || user.email.split("@")[0];
@@ -45,6 +56,22 @@ export function Hero() {
     return () => window.clearInterval(id);
   }, []);
 
+  useEffect(() => {
+    if (!vehicleOpen) return;
+    function onPointerDown(event: MouseEvent) {
+      if (!vehicleRef.current?.contains(event.target as Node)) setVehicleOpen(false);
+    }
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setVehicleOpen(false);
+    }
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [vehicleOpen]);
+
   function go(delta: number) {
     setSlide((v) => (v + delta + slides.length) % slides.length);
   }
@@ -62,38 +89,65 @@ export function Hero() {
 
   return (
     <section className="relative bg-white" aria-labelledby="hero-heading">
-      <div className="relative min-h-[520px] overflow-hidden sm:min-h-[580px] lg:min-h-[640px]">
-        {slides.map((src, index) => (
-          <Image
-            key={src}
-            src={src}
-            alt=""
-            fill
-            priority={index === 0}
-            sizes="100vw"
-            className={`object-cover object-[70%_45%] transition-opacity duration-700 ${
-              index === slide ? "opacity-100" : "opacity-0"
-            }`}
-          />
-        ))}
-        <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/35 to-black/10" />
+      <div className="relative overflow-hidden">
+        <div className="relative aspect-[16/9] w-full bg-black sm:aspect-auto sm:min-h-[580px] lg:min-h-[640px]">
+          {slides.map((src, index) => (
+            <Image
+              key={src}
+              src={src}
+              alt=""
+              fill
+              priority={index === 0}
+              sizes="100vw"
+              className={`object-cover object-[100%_68%] transition-opacity duration-700 sm:object-[70%_45%] ${
+                index === slide ? "opacity-100" : "opacity-0"
+              }`}
+            />
+          ))}
+          <div className="absolute inset-0 hidden bg-gradient-to-r from-black/70 via-black/35 to-black/10 sm:block" />
 
-        <div className="relative mx-auto flex min-h-[520px] max-w-[1328px] flex-col justify-center px-5 pb-28 pt-16 sm:min-h-[580px] sm:px-8 lg:min-h-[640px] lg:pb-32">
+          <div className="absolute inset-x-0 bottom-28 z-10 hidden justify-center gap-2 sm:flex" role="tablist" aria-label="Hero slides">
+            {slides.map((src, index) => (
+              <button
+                key={src}
+                type="button"
+                aria-label={`Show slide ${index + 1}`}
+                aria-current={index === slide ? "true" : undefined}
+                onClick={() => setSlide(index)}
+                className={`h-2.5 rounded-full transition ${index === slide ? "w-2.5 bg-brand" : "w-2.5 bg-white/70"}`}
+              />
+            ))}
+          </div>
+        </div>
+
+        <div className="relative z-10 px-5 pb-8 pt-4 max-sm:bg-[#0b1119] sm:absolute sm:inset-0 sm:mx-auto sm:flex sm:max-w-[1328px] sm:flex-col sm:justify-center sm:px-8 sm:pb-28 sm:pt-16 lg:pb-32">
+          <div className="mb-4 flex justify-center gap-2 sm:hidden" role="tablist" aria-label="Hero slides">
+            {slides.map((src, index) => (
+              <button
+                key={`mobile-${src}`}
+                type="button"
+                aria-label={`Show slide ${index + 1}`}
+                aria-current={index === slide ? "true" : undefined}
+                onClick={() => setSlide(index)}
+                className={`h-2.5 rounded-full transition ${index === slide ? "w-2.5 bg-brand" : "w-2.5 bg-white/70"}`}
+              />
+            ))}
+          </div>
           <p className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.22em] text-white/90 sm:text-[13px]" suppressHydrationWarning>
             {wish.text}
             <span aria-hidden>{wish.icon}</span>
           </p>
-          <h1 id="hero-heading" className="mt-3 text-[40px] font-extrabold leading-[1.05] tracking-tight text-white sm:text-[56px] lg:text-[68px]">
+          <h1 id="hero-heading" className="mt-3 text-[32px] font-extrabold leading-[1.05] tracking-tight text-white sm:text-[56px] lg:text-[68px]">
             {displayName.split(" ")[0]}{" "}
             <span className="text-brand">{displayName.split(" ").slice(1).join(" ") || ""}</span>
           </h1>
-          <p className="mt-3 text-[22px] font-semibold text-white sm:text-[28px]">Where would you ride today?</p>
+          <p className="mt-3 text-[20px] font-semibold text-white sm:text-[28px]">Where would you ride today?</p>
           <p className="mt-3 max-w-[520px] text-[14px] text-white/85 sm:text-[16px]">
             Rent Bikes, Cars, Scooters &amp; EVs – Explore the Freedom of Travel
           </p>
           <Link
             href="/explore"
-            className="mt-6 inline-flex w-fit items-center gap-2 rounded-full bg-brand px-6 py-3 text-sm font-semibold text-white shadow-[0_12px_24px_-12px_rgba(228,32,44,0.8)] transition hover:bg-brand-dark"
+            className="mt-5 inline-flex w-fit items-center gap-2 rounded-full bg-brand px-6 py-3 text-sm font-semibold text-white shadow-[0_12px_24px_-12px_rgba(228,32,44,0.8)] transition hover:bg-brand-dark sm:mt-6"
           >
             Explore Now
             <ArrowRight className="size-4" aria-hidden />
@@ -126,25 +180,12 @@ export function Hero() {
         >
           <ChevronRight className="size-5" />
         </button>
-
-        <div className="absolute bottom-24 left-1/2 flex -translate-x-1/2 gap-2 sm:bottom-28" role="tablist" aria-label="Hero slides">
-          {slides.map((src, index) => (
-            <button
-              key={src}
-              type="button"
-              aria-label={`Show slide ${index + 1}`}
-              aria-current={index === slide ? "true" : undefined}
-              onClick={() => setSlide(index)}
-              className={`h-2.5 rounded-full transition ${index === slide ? "w-2.5 bg-brand" : "w-2.5 bg-white/70"}`}
-            />
-          ))}
-        </div>
       </div>
 
-      <div className="relative z-10 mx-auto -mt-12 max-w-[1180px] px-4 sm:-mt-14 sm:px-6">
+      <div className="relative z-10 mx-auto mt-4 max-w-[1180px] px-4 sm:-mt-14 sm:px-6">
         <form
           onSubmit={submitSearch}
-          className="grid gap-3 rounded-[28px] border border-white/70 bg-white p-3 shadow-[0_24px_50px_-28px_rgba(11,17,25,0.45)] dark:border-white/15 dark:bg-[#141414] sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_1fr_auto] lg:items-center lg:gap-0 lg:rounded-full lg:p-2"
+          className="grid gap-3 rounded-[28px] border border-white/70 bg-[#ffffff] p-3 shadow-[0_24px_50px_-28px_rgba(11,17,25,0.45)] dark:border-white/15 dark:bg-[#141414] sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_1fr_auto] lg:items-center lg:gap-0 lg:rounded-full lg:p-2"
         >
           <label className="flex min-w-0 items-center gap-3 rounded-2xl px-3 py-2 lg:border-r lg:border-line lg:py-1">
             <MapPin className="size-5 shrink-0 text-brand" aria-hidden />
@@ -191,23 +232,52 @@ export function Hero() {
             </span>
           </label>
 
-          <label className="flex min-w-0 items-center gap-3 rounded-2xl px-3 py-2 lg:py-1">
+          <div className="relative flex min-w-0 items-center gap-3 rounded-2xl px-3 py-2 lg:py-1" ref={vehicleRef}>
             <Bike className="size-5 shrink-0 text-brand" aria-hidden />
             <span className="min-w-0 flex-1">
-              <span className="block text-[11px] font-semibold text-ink dark:text-white">Select Vehicle</span>
-              <select
-                value={vehicle}
-                onChange={(e) => setVehicle(e.target.value)}
-                className="w-full bg-transparent text-[13px] text-muted outline-none dark:text-white/85"
+              <span className="block text-[11px] font-semibold text-ink dark:text-white" id="hero-vehicle-label">
+                Select Vehicle
+              </span>
+              <button
+                type="button"
+                aria-labelledby="hero-vehicle-label"
+                aria-haspopup="listbox"
+                aria-expanded={vehicleOpen}
+                onClick={() => setVehicleOpen((open) => !open)}
+                className="flex w-full items-center justify-between gap-2 bg-transparent text-left text-[13px] text-muted outline-none dark:text-white/85"
               >
-                <option value="all">All Vehicles</option>
-                <option value="bike">Bike</option>
-                <option value="car">Car</option>
-                <option value="scooter">Scooter</option>
-                <option value="ev">EV</option>
-              </select>
+                <span className="truncate">{vehicleLabel}</span>
+                <ChevronDown className={`size-4 shrink-0 transition-transform ${vehicleOpen ? "rotate-180" : ""}`} aria-hidden />
+              </button>
             </span>
-          </label>
+            {vehicleOpen && (
+              <ul
+                role="listbox"
+                aria-labelledby="hero-vehicle-label"
+                className="absolute inset-x-2 top-[calc(100%+6px)] z-30 overflow-hidden rounded-2xl border border-line bg-[#ffffff] py-1 shadow-[0_18px_40px_-24px_rgba(11,17,25,0.55)] dark:border-white/15 dark:bg-[#141414]"
+              >
+                {vehicleOptions.map((option) => {
+                  const selected = option.value === vehicle;
+                  return (
+                    <li key={option.value} role="option" aria-selected={selected}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setVehicle(option.value);
+                          setVehicleOpen(false);
+                        }}
+                        className={`flex w-full px-3 py-2.5 text-left text-[13px] transition ${
+                          selected ? "bg-brand font-semibold text-white" : "text-ink hover:bg-brand/10 hover:text-brand dark:text-white/85 dark:hover:text-brand"
+                        }`}
+                      >
+                        {option.label}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
 
           <button
             type="submit"

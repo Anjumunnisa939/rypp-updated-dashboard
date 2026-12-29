@@ -2,8 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, Heart, Star } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type MouseEvent, type PointerEvent } from "react";
+import { ArrowRight, ChevronLeft, ChevronRight, Heart, Star } from "lucide-react";
 import { vehiclesApi } from "../_lib/api/vehicles";
 import { ALL_VEHICLES, type Vehicle } from "../_lib/vehiclesData";
 import { useLocation } from "../_context/LocationContext";
@@ -16,6 +16,8 @@ export function PopularVehicles() {
   const [vehicleList, setVehicleList] = useState<Vehicle[]>([]);
   const [status, setStatus] = useState<"loading" | "ready">("loading");
   const [wishlist, setWishlist] = useState<string[]>([]);
+  const scrollerRef = useRef<HTMLUListElement>(null);
+  const dragRef = useRef({ active: false, pointerId: -1, startX: 0, scrollLeft: 0, moved: false });
 
   useEffect(() => {
     let isMounted = true;
@@ -49,8 +51,83 @@ export function PopularVehicles() {
     return [...bikes, ...others].slice(0, 8);
   }, [vehicleList]);
 
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("rypp-wishlist");
+      if (!saved) return;
+      const parsed = JSON.parse(saved) as unknown;
+      if (Array.isArray(parsed) && parsed.every((id) => typeof id === "string")) {
+        setWishlist(parsed);
+      }
+    } catch {
+      /* ignore unreadable saved likes */
+    }
+  }, []);
+
   function toggleWish(id: string) {
-    setWishlist((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+    setWishlist((prev) => {
+      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
+      try {
+        localStorage.setItem("rypp-wishlist", JSON.stringify(next));
+      } catch {
+        /* ignore storage write failures */
+      }
+      return next;
+    });
+  }
+
+  function scrollByCard(direction: number) {
+    const scroller = scrollerRef.current;
+    if (!scroller) return;
+    const card = scroller.querySelector("li");
+    const amount = card ? card.getBoundingClientRect().width + 16 : 300;
+    scroller.scrollBy({ left: direction * amount, behavior: "smooth" });
+  }
+
+  function onPointerDown(event: PointerEvent<HTMLUListElement>) {
+    if (event.pointerType !== "mouse" || event.button !== 0) return;
+    if (event.target instanceof Element && event.target.closest("button, a")) return;
+    const scroller = scrollerRef.current;
+    if (!scroller) return;
+    dragRef.current = {
+      active: true,
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      scrollLeft: scroller.scrollLeft,
+      moved: false,
+    };
+  }
+
+  function onPointerMove(event: PointerEvent<HTMLUListElement>) {
+    if (!dragRef.current.active || !scrollerRef.current) return;
+    const delta = event.clientX - dragRef.current.startX;
+    if (!dragRef.current.moved && Math.abs(delta) > 6) {
+      dragRef.current.moved = true;
+      scrollerRef.current.setPointerCapture(dragRef.current.pointerId);
+    }
+    if (dragRef.current.moved) {
+      scrollerRef.current.scrollLeft = dragRef.current.scrollLeft - delta;
+    }
+  }
+
+  function onPointerUp(event: PointerEvent<HTMLUListElement>) {
+    if (!dragRef.current.active) return;
+    dragRef.current.active = false;
+    if (scrollerRef.current?.hasPointerCapture(event.pointerId)) {
+      scrollerRef.current.releasePointerCapture(event.pointerId);
+    }
+    if (dragRef.current.moved) {
+      window.setTimeout(() => {
+        dragRef.current.moved = false;
+      }, 0);
+    }
+  }
+
+  function onClickCapture(event: MouseEvent<HTMLUListElement>) {
+    if (!dragRef.current.moved) return;
+    event.preventDefault();
+    event.stopPropagation();
+    dragRef.current.moved = false;
   }
 
   return (
@@ -67,10 +144,28 @@ export function PopularVehicles() {
         </div>
         <p className="mt-1 text-[13px] text-muted">Popular rides in {city}.</p>
 
+        <div className="relative mt-6">
+          <button
+            type="button"
+            onClick={() => scrollByCard(-1)}
+            aria-label="Previous rides"
+            className="absolute -left-2 top-[38%] z-10 hidden size-10 -translate-y-1/2 place-items-center rounded-full border border-line bg-white text-ink shadow-md transition hover:border-brand hover:text-brand sm:grid"
+          >
+            <ChevronLeft className="size-5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => scrollByCard(1)}
+            aria-label="Next rides"
+            className="absolute -right-2 top-[38%] z-10 hidden size-10 -translate-y-1/2 place-items-center rounded-full border border-line bg-white text-ink shadow-md transition hover:border-brand hover:text-brand sm:grid"
+          >
+            <ChevronRight className="size-5" />
+          </button>
+
         {status === "loading" ? (
-          <ul className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-hidden>
+          <ul className="flex gap-4 overflow-x-auto pb-2 scrollbar-none" aria-hidden>
             {[0, 1, 2, 3, 4, 5, 6, 7].map((n) => (
-              <li key={n} className="overflow-hidden rounded-[22px] border border-line">
+              <li key={n} className="w-[82vw] shrink-0 overflow-hidden rounded-[22px] border border-line sm:w-[calc((100%-1rem)/2)] xl:w-[calc((100%-3rem)/4)]">
                 <div className="aspect-[16/11] animate-pulse bg-line/70" />
                 <div className="space-y-3 p-4">
                   <div className="h-4 w-2/3 animate-pulse rounded bg-line" />
@@ -81,14 +176,22 @@ export function PopularVehicles() {
             ))}
           </ul>
         ) : (
-          <ul className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <ul
+            ref={scrollerRef}
+            className="flex cursor-grab gap-4 overflow-x-auto overscroll-x-contain pb-2 snap-x snap-mandatory scrollbar-none touch-pan-x active:cursor-grabbing"
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerUp}
+            onPointerCancel={onPointerUp}
+            onClickCapture={onClickCapture}
+          >
             {shown.map((v, index) => {
               const wished = wishlist.includes(v.id);
               const spec = v.fuelType === "Electric" ? "EV" : v.category === "car" ? "Car" : v.category === "scooter" ? "Scooter" : "Bike";
               return (
                 <li
                   key={v.id}
-                  className="group overflow-hidden rounded-[22px] border border-line bg-white shadow-[0_10px_28px_-22px_rgba(11,17,25,0.45)]"
+                  className="group w-[82vw] shrink-0 snap-start overflow-hidden rounded-[22px] border border-line bg-white shadow-[0_10px_28px_-22px_rgba(11,17,25,0.45)] sm:w-[calc((100%-1rem)/2)] xl:w-[calc((100%-3rem)/4)]"
                 >
                   <div className="relative aspect-[16/11] bg-surface">
                     <Link href={`/vehicles/${v.id}`} className="absolute inset-0">
@@ -96,7 +199,7 @@ export function PopularVehicles() {
                         src={v.image && v.image.trim() ? v.image.trim() : "/images/photos/v-himalayan.jpg"}
                         alt={v.name}
                         fill
-                        sizes="(min-width: 1280px) 280px, (min-width: 640px) 50vw, 100vw"
+                        sizes="(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 82vw"
                         className="object-cover transition duration-500 group-hover:scale-[1.04]"
                       />
                     </Link>
@@ -107,10 +210,15 @@ export function PopularVehicles() {
                     )}
                     <button
                       type="button"
-                      onClick={() => toggleWish(v.id)}
+                      onPointerDown={(event) => event.stopPropagation()}
+                      onClick={(event) => {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        toggleWish(v.id);
+                      }}
                       aria-pressed={wished}
                       aria-label={wished ? `Remove ${v.name} from wishlist` : `Save ${v.name}`}
-                      className="absolute right-3 top-3 grid size-9 place-items-center rounded-full bg-white text-ink shadow-sm"
+                      className="absolute right-3 top-3 z-20 grid size-9 place-items-center rounded-full bg-white text-ink shadow-sm"
                     >
                       <Heart className={`size-4 ${wished ? "fill-brand text-brand" : ""}`} />
                     </button>
@@ -145,6 +253,7 @@ export function PopularVehicles() {
             })}
           </ul>
         )}
+        </div>
       </Container>
     </section>
   );

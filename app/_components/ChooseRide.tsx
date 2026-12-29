@@ -24,8 +24,8 @@ export function ChooseRide() {
                 href={c.href}
                 className="group flex items-center gap-3 rounded-[22px] border border-[#f3d5d8] bg-[#fff7f7] px-3 py-3 shadow-[0_10px_24px_-20px_rgba(228,32,44,0.45)] transition hover:-translate-y-0.5 hover:shadow-[0_16px_28px_-18px_rgba(228,32,44,0.4)] dark:border-white/12 dark:bg-[#161616]"
               >
-                <span className="relative h-[78px] w-[108px] shrink-0 overflow-hidden rounded-2xl bg-white">
-                  <Image src={c.image} alt="" fill sizes="108px" className="object-cover object-center" />
+                <span className="relative h-[88px] w-[124px] shrink-0 overflow-hidden rounded-2xl bg-white dark:bg-black">
+                  <Image src={c.image} alt="" fill sizes="124px" className="object-contain object-center" />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-[18px] font-bold text-ink dark:text-white">{c.name}</span>

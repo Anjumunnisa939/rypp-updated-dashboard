@@ -221,9 +221,6 @@ export function Footer() {
         <div className="relative z-10 flex flex-col items-center justify-between gap-3 border-t border-white/10 py-5 text-center text-[12px] text-white/60 sm:flex-row sm:text-left">
           <p>&copy; 2026 RYPP. All Rights Reserved.</p>
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 sm:justify-end">
-            <Link href="/api-tester" className="font-medium text-white/80 underline-offset-2 hover:text-brand hover:underline">
-              API Integration Console
-            </Link>
             <span className="hidden sm:inline">Ride Your Way. Explore More.</span>
             <button
               type="button"
