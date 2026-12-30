@@ -163,7 +163,7 @@ export function PopularVehicles() {
           </button>
 
         {status === "loading" ? (
-          <ul className="flex gap-4 overflow-x-auto pb-2 scrollbar-none" aria-hidden>
+          <ul className="flex gap-4 overflow-x-scroll pb-3 scrollbar-visible sm:overflow-x-auto sm:pb-2 sm:scrollbar-none" aria-hidden>
             {[0, 1, 2, 3, 4, 5, 6, 7].map((n) => (
               <li key={n} className="w-[82vw] shrink-0 overflow-hidden rounded-[22px] border border-line sm:w-[calc((100%-1rem)/2)] xl:w-[calc((100%-3rem)/4)]">
                 <div className="aspect-[16/11] animate-pulse bg-line/70" />
@@ -178,7 +178,7 @@ export function PopularVehicles() {
         ) : (
           <ul
             ref={scrollerRef}
-            className="flex cursor-grab gap-4 overflow-x-auto overscroll-x-contain pb-2 snap-x snap-mandatory scrollbar-none touch-pan-x active:cursor-grabbing"
+            className="flex cursor-grab gap-4 overflow-x-scroll overscroll-x-contain pb-3 snap-x snap-mandatory scrollbar-visible touch-pan-x active:cursor-grabbing sm:overflow-x-auto sm:pb-2 sm:scrollbar-none"
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
